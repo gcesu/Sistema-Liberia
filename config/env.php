@@ -4,6 +4,13 @@
  * Usar en Bluehost donde no hay acceso a configurar variables de entorno del servidor
  */
 
+// Zona horaria: siempre Costa Rica (UTC-6 todo el año, sin horario de verano).
+// El servidor de Bluehost corre en Mountain Time: en verano coincide con Costa
+// Rica, pero de noviembre a marzo pasa a MST (UTC-7) y queda una hora atrasado.
+// Sin esta linea, date() devolvia esa hora corrida (por ejemplo en el log del
+// webhook y en la hora de referencia de las notificaciones).
+date_default_timezone_set('America/Costa_Rica');
+
 function loadEnv($path)
 {
     if (!file_exists($path)) {
