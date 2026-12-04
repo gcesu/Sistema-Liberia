@@ -13,3 +13,16 @@ RewriteRule ^contabilidad$ contabilidad.html [L]
 RewriteRule ^cotizaciones$ cotizaciones.html [L]
 RewriteRule ^login$ login.html [L]
 RewriteRule ^admin$ admin.html [L]
+
+# Cache: obligar al navegador a revisar HTML/JS/CSS en cada visita.
+# Sin esto el servidor no manda Cache-Control y cada navegador decide solo
+# cuanto guardar la pagina (pueden ser dias), por eso despues de cada subida
+# habia que pedir Ctrl+Shift+R. "no-cache" NO impide guardar: el navegador
+# guarda la copia pero pregunta antes de usarla; si no cambio, el servidor
+# responde 304 sin mandar el archivo de nuevo.
+# IfModule: si mod_headers no estuviera, se ignora en vez de dar error 500.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(html|js|css)$">
+        Header set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
+</IfModule>

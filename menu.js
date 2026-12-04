@@ -203,12 +203,12 @@ class AdminNavbar extends HTMLElement {
             <button id="close-mobile-btn" class="text-white text-4xl">&times;</button>
         </div>
         <nav class="flex flex-col gap-6">
-            <a href="/cotizaciones" data-page="cotizaciones" class="text-white text-2xl font-bold border-b border-white/10 pb-4 no-underline">📝 Cotizaciones</a>
-            <a href="/reservas" data-page="reservas" class="text-white text-2xl font-bold border-b border-white/10 pb-4 no-underline">📅 Reservas</a>
-            <a href="/viajes" data-page="viajes" class="text-white text-2xl font-bold border-b border-white/10 pb-4 no-underline">🚐 Viajes</a>
-            <a href="/choferes" data-page="choferes" class="text-white text-2xl font-bold border-b border-white/10 pb-4 no-underline">👤 Choferes</a>
-            <a href="/contabilidad" data-page="contabilidad" class="text-white text-2xl font-bold border-b border-white/10 pb-4 no-underline">💰 Contabilidad</a>
-            <a href="/admin" data-page="admin" class="text-white text-2xl font-bold border-b border-white/10 pb-4 no-underline" style="display:none;">⚙️ Admin</a>
+            <a href="cotizaciones" data-page="cotizaciones" class="text-white text-2xl font-bold border-b border-white/10 pb-4 no-underline">📝 Cotizaciones</a>
+            <a href="reservas" data-page="reservas" class="text-white text-2xl font-bold border-b border-white/10 pb-4 no-underline">📅 Reservas</a>
+            <a href="viajes" data-page="viajes" class="text-white text-2xl font-bold border-b border-white/10 pb-4 no-underline">🚐 Viajes</a>
+            <a href="choferes" data-page="choferes" class="text-white text-2xl font-bold border-b border-white/10 pb-4 no-underline">👤 Choferes</a>
+            <a href="contabilidad" data-page="contabilidad" class="text-white text-2xl font-bold border-b border-white/10 pb-4 no-underline">💰 Contabilidad</a>
+            <a href="admin" data-page="admin" class="text-white text-2xl font-bold border-b border-white/10 pb-4 no-underline" style="display:none;">⚙️ Admin</a>
             <a href="#" id="mobile-logout-btn" class="text-red-400 text-2xl font-bold border-b border-white/10 pb-4 no-underline">🚪 Cerrar Sesión</a>
         </nav>
       </div>
@@ -218,17 +218,17 @@ class AdminNavbar extends HTMLElement {
             <span></span><span></span><span></span>
         </button>
 
-        <a href="/reservas" class="flex items-center">
+        <a href="reservas" class="flex items-center">
             <img src="assets/logo.png" alt="Logo" class="h-6 md:h-8">
         </a>
 
         <nav class="nav-links-desktop">
-            <a href="/cotizaciones" class="nav-item" data-page="cotizaciones">Cotizaciones</a>
-            <a href="/reservas" class="nav-item" data-page="reservas">Reservas</a>
-            <a href="/viajes" class="nav-item" data-page="viajes">Viajes</a>
-            <a href="/choferes" class="nav-item" data-page="choferes">Choferes</a>
-            <a href="/contabilidad" class="nav-item" data-page="contabilidad">Contabilidad</a>
-            <a href="/admin" class="nav-item" data-page="admin" style="display:none;">Admin</a>
+            <a href="cotizaciones" class="nav-item" data-page="cotizaciones">Cotizaciones</a>
+            <a href="reservas" class="nav-item" data-page="reservas">Reservas</a>
+            <a href="viajes" class="nav-item" data-page="viajes">Viajes</a>
+            <a href="choferes" class="nav-item" data-page="choferes">Choferes</a>
+            <a href="contabilidad" class="nav-item" data-page="contabilidad">Contabilidad</a>
+            <a href="admin" class="nav-item" data-page="admin" style="display:none;">Admin</a>
         </nav>
 
         <div class="ml-auto flex items-center gap-2 md:gap-4">
@@ -337,6 +337,7 @@ class AdminNavbar extends HTMLElement {
         this.highlightActiveLink();
         this.setupNotifications();
         this.applyPermissions();
+        this.setupVersionCheck();
     }
 
     setupEvents() {
@@ -386,11 +387,11 @@ class AdminNavbar extends HTMLElement {
             try {
                 sessionStorage.removeItem('session_token');
                 await fetch('api/logout.php');
-                window.location.href = '/login';
+                window.location.href = 'login';
             } catch (error) {
                 console.error('Error al cerrar sesión:', error);
                 sessionStorage.removeItem('session_token');
-                window.location.href = '/login';
+                window.location.href = 'login';
             }
         };
 
@@ -408,19 +409,95 @@ class AdminNavbar extends HTMLElement {
         }
     }
 
-    highlightActiveLink() {
-        const currentPath = window.location.pathname;
-        const links = this.querySelectorAll('.nav-item');
+    // Nombre de la pagina actual sin importar la carpeta: "/reservas",
+    // "/beta/reservas", "/" e "/index.html" devuelven todos "reservas".
+    // Antes se comparaba contra rutas fijas de produccion ("/reservas"), asi
+    // que en /beta/ no se marcaba la pestaña activa.
+    currentPage() {
+        const seg = window.location.pathname.split('/').pop().replace(/\.html$/, '');
+        return (seg === '' || seg === 'index') ? 'reservas' : seg;
+    }
 
-        links.forEach(link => {
-            const href = link.getAttribute('href');
-            // Check for reservas/index page
-            if ((currentPath === '/' || currentPath === '/reservas' || currentPath.endsWith('index.html')) && href === '/reservas') {
-                link.classList.add('active');
-            } else if (href !== '#' && (currentPath === href || currentPath === href + '.html')) {
-                link.classList.add('active');
-            }
+    highlightActiveLink() {
+        const page = this.currentPage();
+        this.querySelectorAll('.nav-item').forEach(link => {
+            if (link.dataset.page === page) link.classList.add('active');
         });
+    }
+
+    // ========== AVISO DE VERSION NUEVA ==========
+    // Una pestaña que ya esta abierta sigue con el codigo que cargo aunque se
+    // suba un cambio. Para avisar se anota el Last-Modified de la pagina actual
+    // y de menu.js (que cargan todas) al abrir, y se vuelve a consultar cada
+    // minuto y cada vez que el usuario vuelve a la pestaña. Si alguno cambio,
+    // hay version nueva en el servidor.
+    // No depende de un archivo de version: funciona igual subiendo con el script
+    // o a mano por WinSCP. Las demas paginas no hace falta vigilarlas: con el
+    // Cache-Control no-cache del .htaccess llegan frescas al navegar a ellas.
+    async setupVersionCheck() {
+        const urls = [window.location.pathname + window.location.search, 'menu.js'];
+        const base = await this.leerVersiones(urls);
+        if (!Object.keys(base).length) return; // sin referencia no se puede comparar
+
+        let avisado = false;
+        const revisar = async () => {
+            if (avisado || document.hidden) return;
+            const ahora = await this.leerVersiones(urls);
+            if (Object.keys(base).some(u => ahora[u] && ahora[u] !== base[u])) {
+                avisado = true;
+                clearInterval(intervalo);
+                this.mostrarAvisoVersion();
+            }
+        };
+        const intervalo = setInterval(revisar, 60000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) revisar(); });
+    }
+
+    async leerVersiones(urls) {
+        const out = {};
+        await Promise.all(urls.map(async u => {
+            try {
+                const r = await fetch(u, { method: 'HEAD', cache: 'no-store' });
+                const lm = r.ok ? r.headers.get('Last-Modified') : null;
+                if (lm) out[u] = lm;
+            } catch (e) { /* red caida o desafio anti-bots: se ignora, sin falsos avisos */ }
+        }));
+        return out;
+    }
+
+    mostrarAvisoVersion() {
+        if (document.getElementById('aviso-version')) return;
+        const el = document.createElement('div');
+        el.id = 'aviso-version';
+        el.setAttribute('role', 'status');
+        el.innerHTML = `
+          <style>
+            #aviso-version{position:fixed;left:0;right:0;bottom:24px;margin:0 auto;
+              width:fit-content;max-width:calc(100vw - 32px);z-index:250;
+              display:flex;align-items:center;gap:14px;background:#002a3f;color:#fff;
+              padding:12px 14px 12px 18px;border-radius:14px;
+              box-shadow:0 12px 32px rgba(0,0,0,.28);font-family:'Lato',sans-serif;
+              animation:avIn .35s ease}
+            #aviso-version .av-txt{font-size:13px;font-weight:700;line-height:1.35}
+            #aviso-version .av-sub{display:block;font-size:11px;font-weight:400;opacity:.7}
+            #aviso-version .av-btn{background:#ed4441;color:#fff;border:none;border-radius:8px;
+              padding:9px 16px;font-size:11px;font-weight:800;text-transform:uppercase;
+              letter-spacing:.5px;cursor:pointer;white-space:nowrap;transition:background .2s}
+            #aviso-version .av-btn:hover{background:#d93a37}
+            #aviso-version .av-x{background:none;border:none;color:#fff;opacity:.55;
+              font-size:20px;line-height:1;cursor:pointer;padding:0 2px}
+            #aviso-version .av-x:hover{opacity:1}
+            @keyframes avIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+            @media (max-width:640px){#aviso-version{bottom:16px;width:auto;margin:0 16px}}
+          </style>
+          <div class="av-txt">Hay una nueva versión del sistema
+            <span class="av-sub">Guardá lo que estés editando antes de actualizar.</span></div>
+          <button class="av-btn" type="button">Actualizar</button>
+          <button class="av-x" type="button" aria-label="Cerrar aviso">&times;</button>`;
+        // No se recarga solo: el usuario podria estar a mitad de una edicion.
+        el.querySelector('.av-btn').addEventListener('click', () => window.location.reload());
+        el.querySelector('.av-x').addEventListener('click', () => el.remove());
+        document.body.appendChild(el);
     }
 
     // ========== SISTEMA DE NOTIFICACIONES GLOBAL ==========
@@ -548,15 +625,15 @@ class AdminNavbar extends HTMLElement {
     handleVerAhora(type) {
         this.hideToast(type);
 
-        const currentPath = window.location.pathname;
-        const isOnReservas = currentPath === '/' || currentPath === '/reservas' || currentPath.endsWith('index.html');
-        const isOnCotizaciones = currentPath === '/cotizaciones' || currentPath.endsWith('cotizaciones.html');
+        const page = this.currentPage();
+        const isOnReservas = page === 'reservas';
+        const isOnCotizaciones = page === 'cotizaciones';
 
         if (type === 'reservas') {
             if (isOnReservas && typeof window.refreshData === 'function') {
                 window.refreshData(1);
             } else {
-                window.location.href = '/reservas';
+                window.location.href = 'reservas';
             }
         } else {
             if (isOnCotizaciones) {
@@ -568,7 +645,7 @@ class AdminNavbar extends HTMLElement {
                     window.location.reload();
                 }
             } else {
-                window.location.href = '/cotizaciones';
+                window.location.href = 'cotizaciones';
             }
         }
     }

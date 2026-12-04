@@ -23,7 +23,7 @@
             // Verificar si hay token en sessionStorage (expira al cerrar pestaña)
             const token = sessionStorage.getItem('session_token');
             if (!token) {
-                window.location.href = '/login';
+                window.location.href = 'login';
                 return;
             }
 
@@ -34,18 +34,18 @@
                 const data = await response.json();
                 if (!data.authenticated) {
                     sessionStorage.removeItem('session_token');
-                    window.location.href = '/login';
+                    window.location.href = 'login';
                     return;
                 }
                 if (!data.is_admin && data.permisos && !data.permisos.choferes) {
                     const pages = ['cotizaciones','reservas','viajes','choferes','contabilidad'];
                     const allowed = pages.find(p => data.permisos[p]);
-                    window.location.href = '/' + (allowed || 'login');
+                    window.location.href = (allowed || 'login');
                     return;
                 }
             } catch (error) {
                 console.error('Error verificando sesión:', error);
-                window.location.href = '/login';
+                window.location.href = 'login';
             }
         })();
     </script>

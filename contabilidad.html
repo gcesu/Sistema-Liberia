@@ -15,17 +15,17 @@
     <script>
         (async function checkAuth() {
             const token = sessionStorage.getItem('session_token');
-            if (!token) { window.location.href = '/login'; return; }
+            if (!token) { window.location.href = 'login'; return; }
             try {
                 const response = await fetch('api/check_session.php', { headers: { 'X-Session-Token': token } });
                 const data = await response.json();
-                if (!data.authenticated) { sessionStorage.removeItem('session_token'); window.location.href = '/login'; return; }
+                if (!data.authenticated) { sessionStorage.removeItem('session_token'); window.location.href = 'login'; return; }
                 if (!data.is_admin && data.permisos && !data.permisos.contabilidad) {
                     const pages = ['cotizaciones','reservas','viajes','choferes','contabilidad'];
                     const allowed = pages.find(p => data.permisos[p]);
-                    window.location.href = '/' + (allowed || 'login'); return;
+                    window.location.href = (allowed || 'login'); return;
                 }
-            } catch (error) { console.error('Error verificando sesión:', error); window.location.href = '/login'; }
+            } catch (error) { console.error('Error verificando sesión:', error); window.location.href = 'login'; }
         })();
     </script>
 
