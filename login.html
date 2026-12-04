@@ -269,7 +269,7 @@
 <body>
     <div class="login-container">
         <div class="login-header">
-            <img src="https://liberiaairportshuttle.com/wp-content/uploads/2024/11/Grupo.png"
+            <img src="assets/logo.png"
                 alt="Liberia Airport Shuttle" class="login-logo">
             <h1 class="login-title title-font">Admin Shuttle</h1>
             <p class="login-subtitle">Liberia Airport Shuttle</p>
@@ -323,6 +323,36 @@
     </div>
 
     <script>
+        // Bluehost a veces activa un desafio anti-bots para toda la cuenta: en
+        // vez de la respuesta real devuelve un 409 con
+        //   <script>document.cookie = "humans_NNNNN=1"; location.reload()<\/script>
+        // Un navegador que carga la pagina lo ejecuta solo, pero un fetch() no.
+        // Si la pagina de login quedo abierta (o vino de cache) desde antes de que
+        // se activara el desafio, el login choca con el y response.json() falla.
+        // Aqui aplicamos esa cookie y reintentamos una vez.
+        async function fetchConDesafio(url, opts, reintentos = 1) {
+            const res = await fetch(url, opts);
+            const tipo = res.headers.get('content-type') || '';
+            if (tipo.includes('application/json')) return res;
+
+            const cuerpo = await res.text();
+            const m = cuerpo.match(/document\.cookie\s*=\s*["']([^"']+)["']/);
+            if (m) {
+                if (reintentos > 0) {
+                    // SIN path: igual que el script de Bluehost, para reemplazar
+                    // su cookie y no crear otra. El filtro rechaza la cookie
+                    // duplicada (devuelve 409 siempre) y eso deja la pagina en
+                    // un bucle infinito de recargas.
+                    document.cookie = m[1];
+                    return fetchConDesafio(url, opts, reintentos - 1);
+                }
+                const err = new Error('Desafio anti-bots persistente');
+                err.desafio = true;
+                throw err;
+            }
+            throw new Error('Respuesta inesperada del servidor (HTTP ' + res.status + ')');
+        }
+
         async function handleLogin(e) {
             e.preventDefault();
 
@@ -343,7 +373,7 @@
                 params.append('usuario', usuario);
                 params.append('contrasena', contrasena);
 
-                const response = await fetch('api/login.php', {
+                const response = await fetchConDesafio('api/login.php', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/x-www-form-urlencoded'
@@ -359,7 +389,10 @@
                         sessionStorage.setItem('session_token', data.token);
                     }
                     // Login exitoso - redirigir al panel
-                    window.location.href = '/reservas';
+                    // Relativa (sin "/"): desde /login va a /reservas y desde
+                    // /beta/login va a /beta/reservas. Con '/reservas' el login de
+                    // beta siempre mandaba a produccion.
+                    window.location.href = 'reservas';
                 } else {
                     // Error de login
                     errorMsg.textContent = data.message || 'Usuario o contraseña incorrectos';
@@ -367,7 +400,9 @@
                 }
             } catch (error) {
                 console.error('Error:', error);
-                errorMsg.textContent = 'Error de conexión. Intenta nuevamente.';
+                errorMsg.textContent = error.desafio
+                    ? 'El servidor está verificando la conexión. Recargá la página (Ctrl+Shift+R) e intentá de nuevo.'
+                    : 'Error de conexión. Intenta nuevamente.';
                 errorMsg.classList.add('show');
             } finally {
                 btn.classList.remove('loading');

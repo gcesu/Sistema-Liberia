@@ -1057,7 +1057,6 @@
             container.innerHTML = allDrivers.map(d => {
                 const initials = d.nombre.replace(/\s*\(.*?\)\s*/g, '').trim().split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
                 const tipo = d.comision_tipo;
-                const tipoLabel = tipo === 'porcentaje' ? `${parseFloat(d.comision_porcentaje)}%` : 'Neto';
                 const isActive = currentDriver === d.nombre ? 'active' : '';
 
                 return `
@@ -1065,7 +1064,6 @@
                         <div class="driver-avatar ${tipo}">${initials}</div>
                         <div>
                             <div class="driver-name">${d.nombre}</div>
-                            <div class="driver-type ${tipo}">${tipoLabel}</div>
                         </div>
                     </div>
                 `;
@@ -1076,9 +1074,8 @@
         function renderMobileSelect() {
             const select = document.getElementById('mobile-chofer-select');
             const options = allDrivers.map(d => {
-                const tipoLabel = d.comision_tipo === 'porcentaje' ? `${parseFloat(d.comision_porcentaje)}%` : 'Neto';
                 const selected = currentDriver === d.nombre ? 'selected' : '';
-                return `<option value="${d.nombre}" ${selected}>${d.nombre} (${tipoLabel})</option>`;
+                return `<option value="${d.nombre}" ${selected}>${d.nombre}</option>`;
             }).join('');
             select.innerHTML = '<option value="">— Seleccionar chofer —</option>' + options;
         }
@@ -1155,7 +1152,7 @@
         function renderTable() {
             const container = document.getElementById('table-container');
             const showNeto = currentChoferInfo?.comision_tipo === 'neto';
-            const showPaypal = currentChoferInfo?.comision_tipo === 'porcentaje';
+            const showPaypal = true;
 
             if (currentViajes.length === 0) {
                 container.innerHTML = `
@@ -1261,7 +1258,7 @@
         // ═══ Stats ═══
         function updateStats() {
             const totals = calcTotals();
-            const showPaypal = currentChoferInfo?.comision_tipo === 'porcentaje';
+            const showPaypal = true;
             document.getElementById('stat-viajes').textContent = currentViajes.length;
             document.getElementById('stat-subtotal').textContent = `$${totals.subtotal.toFixed(2)}`;
             document.getElementById('stat-comision').textContent = `$${totals.comision.toFixed(2)}`;

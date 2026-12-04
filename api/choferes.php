@@ -31,7 +31,7 @@ $method = $_SERVER['REQUEST_METHOD'];
 // ═══════════════════════════════════════════════════
 if ($method === 'GET') {
     try {
-        $stmt = $pdo->query("SELECT id, nombre, telefono, link_param, comision_tipo, comision_porcentaje FROM choferes ORDER BY nombre");
+        $stmt = $pdo->query("SELECT id, nombre, telefono, link_param, comision_tipo, comision_porcentaje, mostrar_filtro_rol FROM choferes ORDER BY nombre");
         echo json_encode($stmt->fetchAll(PDO::FETCH_ASSOC));
     } catch (PDOException $e) {
         http_response_code(500);
@@ -80,7 +80,7 @@ if ($method === 'POST') {
         $stmt->execute([$nombre, $telefono ?: null, $link_param ?: null]);
         $newId = $pdo->lastInsertId();
 
-        $stmt2 = $pdo->prepare("SELECT id, nombre, telefono, link_param, comision_tipo, comision_porcentaje FROM choferes WHERE id = ?");
+        $stmt2 = $pdo->prepare("SELECT id, nombre, telefono, link_param, comision_tipo, comision_porcentaje, mostrar_filtro_rol FROM choferes WHERE id = ?");
         $stmt2->execute([$newId]);
         echo json_encode($stmt2->fetch(PDO::FETCH_ASSOC));
     } catch (PDOException $e) {
@@ -130,7 +130,7 @@ if ($method === 'PUT') {
             exit;
         }
 
-        $stmt2 = $pdo->prepare("SELECT id, nombre, telefono, link_param, comision_tipo, comision_porcentaje FROM choferes WHERE id = ?");
+        $stmt2 = $pdo->prepare("SELECT id, nombre, telefono, link_param, comision_tipo, comision_porcentaje, mostrar_filtro_rol FROM choferes WHERE id = ?");
         $stmt2->execute([$id]);
         echo json_encode($stmt2->fetch(PDO::FETCH_ASSOC));
     } catch (PDOException $e) {
@@ -141,7 +141,7 @@ if ($method === 'PUT') {
 }
 
 // ═══════════════════════════════════════════════════
-// PATCH — Actualizar nombre, teléfono, link_param
+// PATCH — Actualizar nombre, teléfono, link_param, mostrar_filtro_rol
 // ═══════════════════════════════════════════════════
 if ($method === 'PATCH') {
     $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
@@ -155,6 +155,22 @@ if ($method === 'PATCH') {
     $nombre     = trim($input['nombre'] ?? '');
     $telefono   = trim($input['telefono'] ?? '');
     $link_param = trim($input['link_param'] ?? '');
+
+    // Toggle rápido: solo mostrar_filtro_rol sin nombre
+    if (!$nombre && isset($input['mostrar_filtro_rol'])) {
+        $filtro_rol = intval($input['mostrar_filtro_rol']) ? 1 : 0;
+        try {
+            $stmt = $pdo->prepare("UPDATE choferes SET mostrar_filtro_rol = ? WHERE id = ?");
+            $stmt->execute([$filtro_rol, $id]);
+            $stmt2 = $pdo->prepare("SELECT id, nombre, telefono, link_param, comision_tipo, comision_porcentaje, mostrar_filtro_rol FROM choferes WHERE id = ?");
+            $stmt2->execute([$id]);
+            echo json_encode($stmt2->fetch(PDO::FETCH_ASSOC));
+        } catch (PDOException $e) {
+            http_response_code(500);
+            echo json_encode(['error' => 'Error al actualizar: ' . $e->getMessage()]);
+        }
+        exit;
+    }
 
     if (!$nombre) {
         http_response_code(422);
@@ -197,7 +213,7 @@ if ($method === 'PATCH') {
             }
         }
 
-        $stmt2 = $pdo->prepare("SELECT id, nombre, telefono, link_param, comision_tipo, comision_porcentaje FROM choferes WHERE id = ?");
+        $stmt2 = $pdo->prepare("SELECT id, nombre, telefono, link_param, comision_tipo, comision_porcentaje, mostrar_filtro_rol FROM choferes WHERE id = ?");
         $stmt2->execute([$id]);
         echo json_encode($stmt2->fetch(PDO::FETCH_ASSOC));
     } catch (PDOException $e) {

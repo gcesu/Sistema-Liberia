@@ -20,6 +20,7 @@ header('Expires: 0');
 header('Access-Control-Allow-Origin: https://liberiaairportshuttle.com');
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, X-Session-Token');
+header('Access-Control-Expose-Headers: X-WP-Total, X-WP-TotalPages');
 
 // Preflight OPTIONS
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -254,9 +255,11 @@ if ($method === 'GET') {
     $status = isset($_GET['status']) ? $_GET['status'] : null;
     $search = isset($_GET['search']) ? $_GET['search'] : null;
 
-    // Paginación (opcional, por ahora trae todo o las últimas 100)
-    $page = isset($_GET['page']) ? intval($_GET['page']) : 1;
-    $limit = 100; // Limite por seguridad
+    // Paginación
+    $page  = isset($_GET['page']) ? max(1, intval($_GET['page'])) : 1;
+    $limit = isset($_GET['per_page']) ? intval($_GET['per_page']) : 100;
+    if ($limit < 1)   $limit = 10;
+    if ($limit > 100) $limit = 100; // tope por seguridad
     $offset = ($page - 1) * $limit;
 
     try {
@@ -279,26 +282,84 @@ if ($method === 'GET') {
             }
         } else {
             // Listar cotizaciones con filtros
-            $sql = "SELECT * FROM cotizaciones WHERE 1=1";
-            $params = [];
+            $where       = " WHERE 1=1";
+            $params      = [];
+            $orderBy     = " ORDER BY date_created DESC";
+            $orderParams = [];
 
+            // Acepta uno o varios status separados por coma: "completed,cancelled"
             if ($status && $status !== 'all') {
-                $sql .= " AND status = ?";
-                $params[] = $status;
+                $statusList = array_values(array_filter(array_map('trim', explode(',', $status))));
+                if (count($statusList) > 0) {
+                    $placeholders = implode(',', array_fill(0, count($statusList), '?'));
+                    $where .= " AND status IN ($placeholders)";
+                    foreach ($statusList as $st) {
+                        $params[] = $st;
+                    }
+                }
             }
 
-            if ($search) {
-                $sql .= " AND (id LIKE ? OR cliente_nombre LIKE ? OR cliente_email LIKE ?)";
-                $wildcard = "%$search%";
+            if ($search !== null && trim($search) !== '') {
+                $term     = trim($search);
+                $wildcard = "%$term%";
+
+                // ¿El término apunta a un ID? Acepta "C-7", "c7", "C 7" o "7"
+                $numTerm = null;
+                if (preg_match('/^c\s*-?\s*(\d+)$/i', $term, $m)) {
+                    $numTerm = $m[1];
+                } elseif (preg_match('/^\d+$/', $term)) {
+                    $numTerm = $term;
+                }
+
+                $clauses  = ["cliente_nombre LIKE ?", "cliente_email LIKE ?"];
                 $params[] = $wildcard;
                 $params[] = $wildcard;
-                $params[] = $wildcard;
+
+                if ($numTerm !== null) {
+                    $numWildcard = "%$numTerm%";
+
+                    // Comparar contra el ID *visible* (C-7), no contra el id crudo de BD.
+                    // Las cotizaciones nuevas usan offset 9999999: id 10000006 se muestra C-7.
+                    $clauses[] = "(id >= 10000000 AND CAST(id - 9999999 AS CHAR) LIKE ?)";
+                    $params[]  = $numWildcard;
+
+                    // Cotizaciones legacy: el id crudo es el que se muestra
+                    $clauses[] = "(id < 10000000 AND CAST(id AS CHAR) LIKE ?)";
+                    $params[]  = $numWildcard;
+
+                    // Por si alguien pega el id crudo completo (ej. 10000006)
+                    $clauses[] = "id = ?";
+                    $params[]  = intval($numTerm);
+
+                    // Coincidencia exacta primero: buscar "C-7" muestra C-7 arriba,
+                    // luego C-79, C-78, ... por fecha
+                    $orderBy     = " ORDER BY (id = ? OR id = ?) DESC, date_created DESC";
+                    $orderParams = [intval($numTerm) + 9999999, intval($numTerm)];
+                }
+
+                // Buscar también por destino/hotel de los viajes asociados
+                $clauses[] = "EXISTS (SELECT 1 FROM viajes v WHERE v.reserva_id = cotizaciones.id AND (v.destino LIKE ? OR v.hotel LIKE ?))";
+                $params[]  = $wildcard;
+                $params[]  = $wildcard;
+
+                $where .= " AND (" . implode(" OR ", $clauses) . ")";
             }
 
-            $sql .= " ORDER BY date_created DESC LIMIT $limit OFFSET $offset";
+            // Total real en BD — el frontend lo usa para paginar
+            $countStmt = $pdo->prepare("SELECT COUNT(*) FROM cotizaciones" . $where);
+            $countStmt->execute($params);
+            $total = (int) $countStmt->fetchColumn();
+            $totalPages = (int) ceil($total / $limit);
+            if ($totalPages < 1) $totalPages = 1;
+
+            header("X-WP-Total: $total");
+            header("X-WP-TotalPages: $totalPages");
+
+            $sql = "SELECT * FROM cotizaciones" . $where . $orderBy . " LIMIT $limit OFFSET $offset";
 
             $stmt = $pdo->prepare($sql);
-            $stmt->execute($params);
+            // Los placeholders del ORDER BY van después de los del WHERE
+            $stmt->execute(array_merge($params, $orderParams));
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             // Transformar datos e incluir viajes

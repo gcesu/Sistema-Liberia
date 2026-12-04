@@ -1119,6 +1119,257 @@
         gap: 0.5rem !important;
       }
     }
+
+    /* Multi-select con checkboxes */
+    .ms-wrapper { position: relative; }
+    .ms-trigger {
+        width: 100%; text-align: left; display: flex;
+        justify-content: space-between; align-items: center;
+        cursor: pointer; background: none; font: inherit; color: inherit; border: none; padding: 0;
+    }
+    .ms-dropdown {
+        position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+        z-index: 200; background: white;
+        border: 1px solid #e2e8f0; border-radius: 10px;
+        box-shadow: 0 10px 24px rgba(0,0,0,0.1);
+        max-height: 240px; overflow-y: auto; padding: 4px 0;
+    }
+    .ms-item {
+        display: flex; align-items: center; gap: 10px;
+        padding: 9px 14px; cursor: pointer;
+        font-size: 12px; font-weight: 600; color: #475569;
+        text-transform: none !important; letter-spacing: 0 !important;
+        user-select: none; transition: background 0.1s;
+    }
+    .ms-item:first-child {
+        color: #002a3f; font-weight: 700;
+        border-bottom: 1px solid #f1f5f9; margin-bottom: 2px;
+    }
+    .ms-item:hover { background: #f1f5f9; color: #002a3f; }
+    .ms-item input[type=checkbox] {
+        accent-color: #002a3f; flex-shrink: 0;
+        width: 14px; height: 14px; margin: 0; cursor: pointer;
+    }
+
+    /* ═══════════════════════════════ CALCULADORA DE RECOGIDA (MODAL) ═══════════════════════════════ */
+    .calc-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(8px);
+      z-index: 300;
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .calc-overlay.hidden { display: none; }
+
+    .calc-main-box {
+      background: white;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 920px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+      animation: calcModalIn 0.25s ease;
+    }
+    @keyframes calcModalIn {
+      from { opacity: 0; transform: scale(0.95) translateY(-10px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @media (max-width: 640px) {
+      .calc-main-box { max-height: 100vh; height: 100vh; border-radius: 0; }
+    }
+
+    .calc-main-header {
+      background: var(--primary);
+      color: white;
+      padding: 18px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .calc-main-header h3 {
+      font-family: 'Oswald', sans-serif;
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+    .calc-main-close {
+      background: rgba(255,255,255,0.15); border: none; color: white;
+      width: 30px; height: 30px; border-radius: 50%;
+      font-size: 18px; cursor: pointer; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s;
+    }
+    .calc-main-close:hover { background: rgba(255,255,255,0.28); }
+
+    .calc-main-body { padding: 24px; overflow-y: auto; flex: 1; }
+    @media (max-width: 640px) { .calc-main-body { padding: 16px; } }
+
+    .calc-card {
+      background: var(--primary);
+      border-radius: 16px;
+      padding: 28px;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    .calc-card::before {
+      content: '';
+      position: absolute; top: -60px; right: -60px;
+      width: 200px; height: 200px; border-radius: 50%;
+      background: rgba(255,255,255,0.04);
+    }
+    .calc-card::after {
+      content: '';
+      position: absolute; bottom: -40px; left: -40px;
+      width: 150px; height: 150px; border-radius: 50%;
+      background: rgba(255,255,255,0.03);
+    }
+    .calc-label {
+      font-size: 10px; font-weight: 900; text-transform: uppercase;
+      letter-spacing: 1.5px; opacity: 0.6; margin-bottom: 6px;
+    }
+    .calc-select, .calc-time-input {
+      width: 100%;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px;
+      padding: 14px 16px;
+      color: white;
+      font-family: 'Lato', sans-serif;
+      font-size: 16px; font-weight: 700;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+      -webkit-appearance: none; appearance: none;
+    }
+    .calc-select:focus, .calc-time-input:focus {
+      border-color: rgba(255,255,255,0.5);
+      background: rgba(255,255,255,0.15);
+    }
+    .calc-select option { color: #1e293b; background: #ffffff; }
+    .calc-time-input::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 0.6; cursor: pointer; }
+    .calc-travel-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 20px; padding: 4px 12px;
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+      color: rgba(255,255,255,0.8);
+      margin-top: 6px;
+    }
+    .calc-result-box {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 12px; padding: 20px 24px; text-align: center;
+    }
+    .calc-result-time {
+      font-family: 'Oswald', sans-serif;
+      font-size: 48px; font-weight: 700; line-height: 1; letter-spacing: 2px;
+    }
+    .calc-result-time.empty { font-size: 34px; opacity: 0.25; letter-spacing: 0; }
+    .calc-result-label {
+      font-size: 11px; font-weight: 900; text-transform: uppercase;
+      letter-spacing: 2px; opacity: 0.5; margin-top: 8px;
+    }
+    .calc-formula-row {
+      display: flex; align-items: center; justify-content: center;
+      gap: 10px; flex-wrap: wrap; margin-top: 16px;
+    }
+    .calc-formula-chip {
+      background: rgba(255,255,255,0.08);
+      border-radius: 6px; padding: 5px 10px;
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+      color: rgba(255,255,255,0.6);
+    }
+    .calc-formula-op { font-size: 16px; font-weight: 900; opacity: 0.4; }
+    .calc-formula-chip.highlight {
+      background: rgba(237, 68, 65, 0.3);
+      border: 1px solid rgba(237, 68, 65, 0.4);
+      color: #fca5a5;
+    }
+
+    .calc-section-divider { display: flex; align-items: center; gap: 16px; margin: 28px 0 16px; }
+    .calc-section-divider h4 {
+      font-size: 15px; color: var(--primary); white-space: nowrap; margin: 0;
+      font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: 1px;
+    }
+    .calc-section-divider hr { flex: 1; border: none; border-top: 2px solid #e2e8f0; }
+
+    .calc-table-wrapper { background: white; border: 1px solid #e2e8f0; border-radius: 10px; overflow-x: auto; }
+
+    .calc-tiempo-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #f0f9ff; border: 1px solid #bae6fd; color: #0369a1;
+      border-radius: 6px; padding: 3px 10px; font-size: 12px; font-weight: 800;
+      font-family: 'Oswald', monospace; letter-spacing: 0.5px;
+    }
+
+    .calc-btn-danger-sm {
+      font-size: 10px; font-weight: 800; text-transform: uppercase;
+      padding: 4px 10px; background: #fef2f2; border: 1px solid #fecaca; color: #dc2626;
+      border-radius: 4px; cursor: pointer; transition: all 0.2s;
+    }
+    .calc-btn-danger-sm:hover { background: #dc2626; color: white; }
+
+    .calc-empty-state { padding: 40px 20px; text-align: center; color: #94a3b8; }
+    .calc-empty-state-icon { font-size: 32px; margin-bottom: 10px; opacity: 0.5; }
+    .calc-empty-state-text { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* Modales secundarios (agregar/editar hotel, confirmar eliminar) */
+    .calc-sm-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 310;
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .calc-sm-overlay.hidden { display: none; }
+    .calc-sm-box {
+      background: white; border-radius: 14px; max-width: 420px; width: 100%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      animation: calcModalIn 0.2s ease;
+    }
+    .calc-sm-header {
+      background: var(--primary); color: white; padding: 16px 20px;
+      border-radius: 14px 14px 0 0;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .calc-sm-header h4 {
+      margin: 0; font-family: 'Oswald', sans-serif; font-size: 14px;
+      text-transform: uppercase; letter-spacing: 1px;
+    }
+    .calc-sm-close {
+      background: rgba(255,255,255,0.15); border: none; color: white;
+      width: 26px; height: 26px; border-radius: 50%; cursor: pointer;
+      font-size: 16px; display: flex; align-items: center; justify-content: center;
+    }
+    .calc-sm-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .calc-sm-footer { padding: 14px 20px; border-top: 1px solid #f1f5f9; display: flex; gap: 10px; justify-content: flex-end; }
+    .calc-btn-cancel-sm {
+      padding: 9px 18px; border-radius: 8px; font-size: 11px; font-weight: 800; text-transform: uppercase;
+      background: #f1f5f9; color: #64748b; border: none; cursor: pointer; transition: background 0.2s;
+    }
+    .calc-btn-cancel-sm:hover { background: #e2e8f0; }
+
+    .calc-toast {
+      position: fixed; bottom: 24px; right: 24px;
+      padding: 14px 20px; border-radius: 12px;
+      font-size: 13px; font-weight: 700; color: white; z-index: 320;
+      display: none; align-items: center; gap: 10px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+      animation: calcToastIn 0.3s ease; max-width: 320px;
+    }
+    .calc-toast.show { display: flex; }
+    .calc-toast.success { background: linear-gradient(135deg, #10b981, #059669); }
+    .calc-toast.error   { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    @keyframes calcToastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
   </style>
 </head>
 
@@ -1148,12 +1399,18 @@
 
       <div class="w-full md:w-48 input-group">
         <label>Tipo de Viaje</label>
-        <select id="filter-type" onchange="applyFilters()" class="custom-input">
-          <option value="all">Todos</option>
-          <option value="arrival">Solo Llegadas</option>
-          <option value="departure">Solo Salidas</option>
-          <option value="interno">Solo Internos</option>
-        </select>
+        <div class="ms-wrapper custom-input" id="ms-filter-type" onclick="event.stopPropagation()">
+          <button type="button" class="ms-trigger" onclick="msToggle('ms-filter-type')">
+            <span class="ms-label">Todos</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="ms-dropdown hidden">
+            <label class="ms-item"><input type="checkbox" value="all" checked onchange="msChange('ms-filter-type','all',this.checked)"><span class="ms-item-label" data-val="all">Todos</span></label>
+            <label class="ms-item"><input type="checkbox" value="arrival" onchange="msChange('ms-filter-type',this.value,this.checked)"><span class="ms-item-label" data-val="arrival">Llegadas</span></label>
+            <label class="ms-item"><input type="checkbox" value="departure" onchange="msChange('ms-filter-type',this.value,this.checked)"><span class="ms-item-label" data-val="departure">Salidas</span></label>
+            <label class="ms-item"><input type="checkbox" value="interno" onchange="msChange('ms-filter-type',this.value,this.checked)"><span class="ms-item-label" data-val="interno">Internos</span></label>
+          </div>
+        </div>
       </div>
 
       <div class="w-full md:w-64 input-group">
@@ -1164,6 +1421,11 @@
 
       <button onclick="resetFilters()" class="text-gray-400 text-xs font-bold uppercase hover:text-red-500 ml-4">
         Limpiar
+      </button>
+
+      <button onclick="openCalcModal()" class="btn-action flex items-center gap-2 ml-4" title="Calculadora de hora de recogida">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Calculadora
       </button>
 
       <div class="ml-auto flex flex-col items-end">
@@ -1181,6 +1443,7 @@
             <th class="w-64">Cliente</th>
             <th>Fecha / Hora</th>
             <th>Tipo</th>
+            <th class="w-20">Pax</th>
             <th>Ruta (Origen ➝ Destino)</th>
             <th>Vuelo</th>
             <th>Estatus</th>
@@ -1489,6 +1752,139 @@
       </div>
     </div>
   </main>
+
+  <!-- ═══════════════════════════════ CALCULADORA DE RECOGIDA (MODAL) ═══════════════════════════════ -->
+  <div id="calc-modal" class="calc-overlay hidden">
+    <div class="calc-main-box">
+      <div class="calc-main-header">
+        <h3>Calculadora de Recogida</h3>
+        <button class="calc-main-close" onclick="closeCalcModal()">&times;</button>
+      </div>
+      <div class="calc-main-body">
+
+        <div class="calc-card shadow-lg">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative z-10">
+            <div>
+              <div class="calc-label">Hotel</div>
+              <select id="calc-hotel" class="calc-select" onchange="calcCalcular()">
+                <option value="">Seleccionar hotel...</option>
+              </select>
+              <div id="calc-travel-badge" class="calc-travel-badge hidden">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span id="calc-travel-text">0 min de viaje</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="calc-label">Hora del Vuelo</div>
+              <input type="time" id="calc-vuelo" class="calc-time-input" oninput="calcCalcular()">
+              <div class="calc-travel-badge" style="margin-top:6px;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <span>2 h buffer aeropuerto</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col justify-center">
+              <div class="calc-result-box">
+                <div class="calc-label" style="text-align:center;margin-bottom:12px;">Hora de Recogida</div>
+                <div id="calc-resultado" class="calc-result-time empty">--:--</div>
+                <div class="calc-result-label">hora a la que el chofer debe estar</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="calc-formula-row" id="calc-formula" style="display:none;">
+            <span class="calc-formula-chip" id="f-vuelo">--:--</span>
+            <span class="calc-formula-op">−</span>
+            <span class="calc-formula-chip">2:00 buffer</span>
+            <span class="calc-formula-op">−</span>
+            <span class="calc-formula-chip" id="f-travel">-- min viaje</span>
+            <span class="calc-formula-op">=</span>
+            <span class="calc-formula-chip highlight" id="f-resultado">--:--</span>
+          </div>
+        </div>
+
+        <div class="calc-section-divider">
+          <h4>Hoteles Registrados</h4>
+          <hr>
+          <button class="btn-action" onclick="calcOpenHotelModal()">+ Agregar Hotel</button>
+        </div>
+
+        <div class="calc-table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th class="pl-6">Hotel</th>
+                <th>Tiempo de Viaje</th>
+                <th class="pr-6 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="calc-hoteles-body"></tbody>
+          </table>
+          <div id="calc-empty-state" class="calc-empty-state hidden">
+            <div class="calc-empty-state-icon">🏨</div>
+            <div class="calc-empty-state-text">No hay hoteles registrados</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal agregar/editar hotel -->
+  <div id="calc-hotel-modal" class="calc-sm-overlay hidden">
+    <div class="calc-sm-box">
+      <div class="calc-sm-header">
+        <h4 id="calc-hotel-modal-title">Agregar Hotel</h4>
+        <button class="calc-sm-close" onclick="calcCloseHotelModal()">&times;</button>
+      </div>
+      <div class="calc-sm-body">
+        <input type="hidden" id="calc-hotel-id">
+        <div class="input-group">
+          <label>Nombre del Hotel</label>
+          <input type="text" id="calc-hotel-nombre" class="custom-input" placeholder="Ej: Four Seasons" autocomplete="off">
+        </div>
+        <div class="input-group">
+          <label>Tiempo de Viaje al Aeropuerto</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="number" id="calc-hotel-horas" class="custom-input" placeholder="Horas" min="0" max="5" style="width:90px;">
+            <span style="font-size:11px;font-weight:900;color:#64748b;text-transform:uppercase;">h</span>
+            <input type="number" id="calc-hotel-minutos" class="custom-input" placeholder="Min" min="0" max="59" style="width:90px;">
+            <span style="font-size:11px;font-weight:900;color:#64748b;text-transform:uppercase;">min</span>
+          </div>
+          <span style="font-size:11px;color:#94a3b8;">Cuánto tarda el chofer en llegar al aeropuerto desde este hotel.</span>
+        </div>
+      </div>
+      <div class="calc-sm-footer">
+        <button class="calc-btn-cancel-sm" onclick="calcCloseHotelModal()">Cancelar</button>
+        <button class="btn-action" onclick="calcSaveHotel()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal confirmar eliminar hotel -->
+  <div id="calc-delete-modal" class="calc-sm-overlay hidden">
+    <div class="calc-sm-box">
+      <div class="calc-sm-header" style="background:#dc2626;">
+        <h4>Eliminar Hotel</h4>
+        <button class="calc-sm-close" onclick="calcCloseDeleteModal()">&times;</button>
+      </div>
+      <div class="calc-sm-body" style="text-align:center;padding:28px 20px;">
+        <div style="font-size:36px;margin-bottom:10px;">🗑️</div>
+        <p style="font-size:14px;font-weight:700;color:#1e293b;margin:0 0 6px;">¿Eliminar <span id="calc-delete-nombre"></span>?</p>
+        <p style="font-size:12px;color:#64748b;margin:0;">Esta acción no se puede deshacer.</p>
+      </div>
+      <div class="calc-sm-footer">
+        <input type="hidden" id="calc-delete-id">
+        <button class="calc-btn-cancel-sm" onclick="calcCloseDeleteModal()">Cancelar</button>
+        <button class="btn-action" style="background:#dc2626;" onclick="calcConfirmDelete()">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="calc-toast" class="calc-toast">
+    <span id="calc-toast-msg"></span>
+  </div>
 
   <script>
     // API Proxy - Las credenciales están protegidas en el servidor
@@ -2561,7 +2957,7 @@
         return `Hi ${firstName}. This is M\u00f3nica, with Liberia Airport Shuttle (Costa Rica). We are all set to pick *${pax} people* up at Liberia Airport (LIR) tomorrow, *${fecha}*, on flight ${vuelo} (arriving at ${hora}), to be taken to *${hotel}*. _Please confirm that everything is still on._${rateLine}\n\n\u2022Your driver will be outside of customs area holding a sign with your name on it. If having trouble finding the driver, please contact us and head to the outside of the Bar Imperial/Britt caf\u00e9. You will see a set of tables and chairs in that outside part.\n\n\u2022For safety reasons, do not accept help from anyone other than a representative of Liberia Airport Shuttle.\n(There are people outside offering help to carry the luggage, but for YOUR SAFETY, I recommend you not to give your luggage to any of them as they do not work with our company).`;
       } else {
         const departureRate = isCash ? ` The rate is ${ratePerTrip} USD, payable to your driver in USD cash.` : '';
-        return `Hi ${firstName}. This is M\u00f3nica, with Liberia Airport Shuttle. I hope you're enjoying your time in Costa Rica! We are all set to pick *${pax} people* up at ${hotel} tomorrow, ${fecha}, at ${hora}.${departureRate}\n\nMay I have your room number, please? Your driver will need it at the entrance, but he will meet you at the lobby.`;
+        return `Hi ${firstName}. This is M\u00f3nica, with Liberia Airport Shuttle. I hope you're enjoying your time in Costa Rica! We are all set to pick *${pax} people* up at ${hotel} tomorrow, ${fecha}, at ${hora}.${departureRate}\n\nMay I have your room number (if applicable), please? Your driver will need it at the entrance, but he will meet you at the lobby/front desk area.`;
       }
     }
 
@@ -2728,9 +3124,52 @@
       toggleIndexingUI(false);
     }
 
+    // ── Multi-select ──
+    const msState = {};
+    function msToggle(id) {
+        const d = document.querySelector('#'+id+' .ms-dropdown');
+        if (!d) return;
+        const hidden = d.classList.contains('hidden');
+        document.querySelectorAll('.ms-dropdown').forEach(x => x.classList.add('hidden'));
+        if (hidden) d.classList.remove('hidden');
+    }
+    function msChange(id, value, checked) {
+        if (!msState[id]) msState[id] = new Set();
+        const state = msState[id];
+        const w = document.getElementById(id);
+        if (value === 'all') {
+            state.clear();
+            if (w) w.querySelectorAll('input[type=checkbox]').forEach(cb => { cb.checked = cb.value === 'all'; });
+        } else {
+            const allCb = w ? w.querySelector('input[value="all"]') : null;
+            if (checked) { state.add(value); if (allCb) allCb.checked = false; }
+            else { state.delete(value); if (state.size === 0 && allCb) allCb.checked = true; }
+        }
+        msUpdateLabel(id);
+        applyFilters();
+    }
+    function msUpdateLabel(id) {
+        const state = msState[id] || new Set();
+        const label = document.querySelector('#'+id+' .ms-label');
+        if (!label) return;
+        if (state.size === 0) { label.textContent = 'Todos'; }
+        else if (state.size === 1) {
+            const val = [...state][0];
+            const el = document.querySelector('#'+id+' .ms-item-label[data-val="'+val+'"]');
+            label.textContent = el ? el.textContent : val;
+        } else { label.textContent = state.size + ' seleccionados'; }
+    }
+    function msGet(id) { return [...(msState[id] || new Set())]; }
+    function msReset(id) {
+        msState[id] = new Set();
+        const w = document.getElementById(id);
+        if (w) { w.querySelectorAll('input[type=checkbox]').forEach(cb => { cb.checked = cb.value === 'all'; }); msUpdateLabel(id); }
+    }
+    document.addEventListener('click', () => document.querySelectorAll('.ms-dropdown').forEach(d => d.classList.add('hidden')));
+
     function applyFilters() {
       const range = datePicker.selectedDates;
-      const typeFilter = document.getElementById("filter-type").value;
+      const typeValues = msGet('ms-filter-type');
       const searchText = document
         .getElementById("search-text")
         .value.toLowerCase();
@@ -2747,8 +3186,8 @@
         );
       }
 
-      if (typeFilter !== "all") {
-        filtered = filtered.filter((t) => t.type === typeFilter);
+      if (typeValues.length > 0) {
+        filtered = filtered.filter((t) => typeValues.includes(t.type));
       }
 
       if (searchText) {
@@ -2798,6 +3237,7 @@
                                 ${isArrival ? "Llegada" : (trip.type === "interno" ? "Interno" : "Salida")}
                             </span>
                         </td>
+                        <td data-label="Pax" class="font-bold text-[#002a3f] text-sm">${trip.pax || 1}</td>
                         <td data-label="Ruta" class="font-semibold text-gray-600 text-sm">${trip.route}</td>
                         <td data-label="Vuelo" class="text-sm text-gray-500 font-semibold">${(trip.flight || '').toUpperCase()}</td>
                         <td data-label="Estatus">
@@ -3943,7 +4383,7 @@
 
     function resetFilters() {
       datePicker.setDate([new Date(), new Date()], true);
-      document.getElementById("filter-type").value = "all";
+      msReset('ms-filter-type');
       document.getElementById("search-text").value = "";
       applyFilters();
     }
@@ -4010,6 +4450,250 @@
       if (diff > 0) return `En ${diff} días`;
       return `Hace ${Math.abs(diff)} días`;
     }
+
+    // ═══════════════════════════════ CALCULADORA DE RECOGIDA ═══════════════════════════════
+    let calcHoteles = [];
+    let calcHotelesLoaded = false;
+
+    function openCalcModal() {
+      document.getElementById('calc-modal').classList.remove('hidden');
+      if (!calcHotelesLoaded) calcLoadHoteles();
+    }
+    function closeCalcModal() {
+      document.getElementById('calc-modal').classList.add('hidden');
+    }
+
+    async function calcLoadHoteles() {
+      try {
+        const res = await fetch('api/hoteles.php');
+        calcHoteles = await res.json();
+        calcHotelesLoaded = true;
+        calcRenderHoteles();
+        calcPopulateSelect();
+      } catch (e) {
+        calcShowToast('Error cargando hoteles', 'error');
+      }
+    }
+
+    function calcRenderHoteles() {
+      const tbody = document.getElementById('calc-hoteles-body');
+      const empty = document.getElementById('calc-empty-state');
+
+      if (!calcHoteles.length) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = calcHoteles.map(h => `
+        <tr>
+          <td class="pl-6 font-semibold text-[#002a3f]">${calcEsc(h.nombre)}</td>
+          <td>
+            <span class="calc-tiempo-badge">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              ${calcMinutosAHora(h.tiempo_minutos)}
+            </span>
+          </td>
+          <td class="pr-6 text-right">
+            <div style="display:inline-flex;gap:8px;">
+              <button class="btn-section-edit" onclick="calcOpenHotelModal(${h.id})">Editar</button>
+              <button class="calc-btn-danger-sm" onclick="calcOpenDeleteModal(${h.id}, '${calcEsc(h.nombre).replace(/'/g,"\\'")}')">Eliminar</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function calcPopulateSelect() {
+      const sel = document.getElementById('calc-hotel');
+      const current = sel.value;
+      sel.innerHTML = '<option value="">Seleccionar hotel...</option>' +
+        calcHoteles.map(h => `<option value="${h.id}" data-min="${h.tiempo_minutos}">${calcEsc(h.nombre)}</option>`).join('');
+      if (current) sel.value = current;
+      calcCalcular();
+    }
+
+    function calcCalcular() {
+      const sel = document.getElementById('calc-hotel');
+      const opt = sel.options[sel.selectedIndex];
+      const vuelo = document.getElementById('calc-vuelo').value;
+      const resultado = document.getElementById('calc-resultado');
+      const badge = document.getElementById('calc-travel-badge');
+      const formula = document.getElementById('calc-formula');
+
+      if (opt && opt.dataset.min) {
+        const min = parseInt(opt.dataset.min);
+        document.getElementById('calc-travel-text').textContent = calcMinutosAHora(min) + ' de viaje';
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      if (!sel.value || !vuelo || !opt.dataset.min) {
+        resultado.className = 'calc-result-time empty';
+        resultado.textContent = '--:--';
+        resultado.style.fontSize = '';
+        formula.style.display = 'none';
+        return;
+      }
+
+      const [hVuelo, mVuelo] = vuelo.split(':').map(Number);
+      const totalMinVuelo = hVuelo * 60 + mVuelo;
+      const buffer = 120;
+      const viaje = parseInt(opt.dataset.min);
+      const totalMinRecogida = totalMinVuelo - buffer - viaje;
+
+      if (totalMinRecogida < 0) {
+        resultado.className = 'calc-result-time';
+        resultado.style.fontSize = '36px';
+        resultado.textContent = '⚠';
+        formula.style.display = 'none';
+        return;
+      }
+
+      resultado.style.fontSize = '';
+      const hRes = Math.floor(totalMinRecogida / 60) % 24;
+      const mRes = totalMinRecogida % 60;
+      const timeStr = `${String(hRes).padStart(2,'0')}:${String(mRes).padStart(2,'0')}`;
+
+      resultado.className = 'calc-result-time';
+      resultado.textContent = timeStr;
+
+      document.getElementById('f-vuelo').textContent = vuelo;
+      document.getElementById('f-travel').textContent = calcMinutosAHora(viaje) + ' viaje';
+      document.getElementById('f-resultado').textContent = timeStr;
+      formula.style.display = 'flex';
+    }
+
+    function calcOpenHotelModal(id = null) {
+      document.getElementById('calc-hotel-id').value = id || '';
+      document.getElementById('calc-hotel-nombre').value = '';
+      document.getElementById('calc-hotel-horas').value = '';
+      document.getElementById('calc-hotel-minutos').value = '';
+
+      if (id) {
+        const h = calcHoteles.find(x => x.id == id);
+        if (h) {
+          document.getElementById('calc-hotel-nombre').value = h.nombre;
+          document.getElementById('calc-hotel-horas').value = Math.floor(h.tiempo_minutos / 60);
+          document.getElementById('calc-hotel-minutos').value = h.tiempo_minutos % 60;
+        }
+        document.getElementById('calc-hotel-modal-title').textContent = 'Editar Hotel';
+      } else {
+        document.getElementById('calc-hotel-modal-title').textContent = 'Agregar Hotel';
+      }
+      document.getElementById('calc-hotel-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('calc-hotel-nombre').focus(), 100);
+    }
+    function calcCloseHotelModal() {
+      document.getElementById('calc-hotel-modal').classList.add('hidden');
+    }
+
+    async function calcSaveHotel() {
+      const id = document.getElementById('calc-hotel-id').value;
+      const nombre = document.getElementById('calc-hotel-nombre').value.trim();
+      const horas = parseInt(document.getElementById('calc-hotel-horas').value || 0);
+      const mins = parseInt(document.getElementById('calc-hotel-minutos').value || 0);
+
+      if (!nombre) { calcShowToast('El nombre es requerido', 'error'); return; }
+      if (isNaN(horas) || isNaN(mins) || (horas === 0 && mins === 0)) {
+        calcShowToast('Ingrese un tiempo de viaje válido', 'error'); return;
+      }
+      if (mins < 0 || mins > 59) { calcShowToast('Los minutos deben ser entre 0 y 59', 'error'); return; }
+
+      const tiempo_minutos = horas * 60 + mins;
+      const body = { nombre, tiempo_minutos };
+      const method = id ? 'PATCH' : 'POST';
+      const url = id ? `api/hoteles.php?id=${id}` : 'api/hoteles.php';
+
+      try {
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok) { calcShowToast(data.error || 'Error al guardar', 'error'); return; }
+
+        if (id) {
+          calcHoteles = calcHoteles.map(h => h.id == id ? data : h);
+        } else {
+          calcHoteles.push(data);
+          calcHoteles.sort((a, b) => a.nombre.localeCompare(b.nombre));
+        }
+
+        calcRenderHoteles();
+        calcPopulateSelect();
+        calcCloseHotelModal();
+        calcShowToast(id ? 'Hotel actualizado' : 'Hotel agregado', 'success');
+      } catch (e) {
+        calcShowToast('Error de conexión', 'error');
+      }
+    }
+
+    function calcOpenDeleteModal(id, nombre) {
+      document.getElementById('calc-delete-id').value = id;
+      document.getElementById('calc-delete-nombre').textContent = nombre;
+      document.getElementById('calc-delete-modal').classList.remove('hidden');
+    }
+    function calcCloseDeleteModal() {
+      document.getElementById('calc-delete-modal').classList.add('hidden');
+    }
+    async function calcConfirmDelete() {
+      const id = document.getElementById('calc-delete-id').value;
+      try {
+        const res = await fetch(`api/hoteles.php?id=${id}`, { method: 'DELETE' });
+        if (!res.ok) { const d = await res.json(); calcShowToast(d.error || 'Error', 'error'); return; }
+        calcHoteles = calcHoteles.filter(h => h.id != id);
+        calcRenderHoteles();
+        calcPopulateSelect();
+        calcCloseDeleteModal();
+        calcShowToast('Hotel eliminado', 'success');
+      } catch (e) {
+        calcShowToast('Error de conexión', 'error');
+      }
+    }
+
+    function calcMinutosAHora(min) {
+      const h = Math.floor(min / 60);
+      const m = min % 60;
+      return h > 0 ? (m > 0 ? `${h}h ${m}min` : `${h}h`) : `${m}min`;
+    }
+
+    function calcEsc(str) {
+      return String(str)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    let calcToastTimer = null;
+    function calcShowToast(msg, type = 'success') {
+      const el = document.getElementById('calc-toast');
+      document.getElementById('calc-toast-msg').textContent = msg;
+      el.className = `calc-toast show ${type}`;
+      clearTimeout(calcToastTimer);
+      calcToastTimer = setTimeout(() => el.classList.remove('show'), 3500);
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (!document.getElementById('calc-delete-modal').classList.contains('hidden')) { calcCloseDeleteModal(); return; }
+      if (!document.getElementById('calc-hotel-modal').classList.contains('hidden')) { calcCloseHotelModal(); return; }
+      if (!document.getElementById('calc-modal').classList.contains('hidden')) { closeCalcModal(); }
+    });
+    document.getElementById('calc-modal').addEventListener('click', e => {
+      if (e.target.id === 'calc-modal') closeCalcModal();
+    });
+    document.getElementById('calc-hotel-modal').addEventListener('click', e => {
+      if (e.target.id === 'calc-hotel-modal') calcCloseHotelModal();
+    });
+    document.getElementById('calc-delete-modal').addEventListener('click', e => {
+      if (e.target.id === 'calc-delete-modal') calcCloseDeleteModal();
+    });
+    document.getElementById('calc-hotel-nombre').addEventListener('keydown', e => {
+      if (e.key === 'Enter') calcSaveHotel();
+    });
   </script>
 </body>
 

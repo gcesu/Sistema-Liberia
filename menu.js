@@ -199,7 +199,7 @@ class AdminNavbar extends HTMLElement {
 
       <div id="mobile-menu-overlay" class="mobile-menu-overlay">
         <div class="flex justify-between items-center mb-10">
-            <img src="https://liberiaairportshuttle.com/wp-content/uploads/2024/11/Grupo.png" alt="Logo" class="h-8">
+            <img src="assets/logo.png" alt="Logo" class="h-8">
             <button id="close-mobile-btn" class="text-white text-4xl">&times;</button>
         </div>
         <nav class="flex flex-col gap-6">
@@ -219,7 +219,7 @@ class AdminNavbar extends HTMLElement {
         </button>
 
         <a href="/reservas" class="flex items-center">
-            <img src="https://liberiaairportshuttle.com/wp-content/uploads/2024/11/Grupo.png" alt="Logo" class="h-6 md:h-8">
+            <img src="assets/logo.png" alt="Logo" class="h-6 md:h-8">
         </a>
 
         <nav class="nav-links-desktop">

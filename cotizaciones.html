@@ -639,6 +639,140 @@
                 grid-template-columns: 1fr;
                 gap: 10px;
             }
+
+            /* iOS Safari hace zoom automatico al enfocar un input con
+               font-size < 16px. Con 14px el usuario queda con la pagina
+               ampliada y tiene que volver a alejarla a mano. */
+            .input-editable,
+            .rec-input,
+            #search-input,
+            input[type="number"],
+            input[type="text"],
+            input[type="date"],
+            input[type="time"],
+            input[type="email"],
+            select,
+            textarea {
+                font-size: 16px !important;
+            }
+
+            /* Area tactil comoda (minimo recomendado 44px) */
+            .input-editable,
+            .rec-input {
+                padding: 10px 12px;
+                min-height: 44px;
+            }
+        }
+        /* ── Recordatorio personal ── */
+        .rec-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            background: #fff;
+            overflow: hidden;
+        }
+        .rec-card-head {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 10px; padding: 12px 18px;
+            background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+        }
+        .rec-card-title {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 12px; font-weight: 900; text-transform: uppercase;
+            letter-spacing: .5px; color: #002a3f;
+        }
+        .rec-card-hint {
+            font-size: 10px; font-weight: 700; text-transform: uppercase;
+            letter-spacing: .5px; color: #94a3b8;
+        }
+        .rec-card-body { padding: 18px; }
+
+        .rec-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+        .rec-field { display: flex; flex-direction: column; gap: 4px; }
+        .rec-field label {
+            font-size: 10px; font-weight: 800; text-transform: uppercase;
+            letter-spacing: .5px; color: #94a3b8;
+        }
+        .rec-input {
+            border: 1px solid #cbd5e1; border-radius: 8px;
+            padding: 9px 12px; font-size: 14px; font-family: inherit;
+            color: #1e293b; background: #f8fafc; outline: none;
+            transition: border-color .2s, background .2s;
+        }
+        .rec-input:focus { border-color: #002a3f; background: #fff; }
+        .rec-input-nota { flex: 1; min-width: 200px; }
+
+        .rec-btn {
+            background: #002a3f; color: #fff; border: none; cursor: pointer;
+            padding: 10px 20px; border-radius: 8px;
+            font-size: 11px; font-weight: 800; text-transform: uppercase;
+            letter-spacing: .5px; transition: background .2s; white-space: nowrap;
+        }
+        .rec-btn:hover { background: #ed4441; }
+        .rec-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+        .rec-active {
+            display: flex; align-items: flex-start; justify-content: space-between;
+            gap: 14px; flex-wrap: wrap;
+            background: #f0f9ff; border: 1px solid #bae6fd;
+            border-radius: 10px; padding: 14px 16px;
+        }
+        .rec-active-when {
+            font-family: 'Oswald', sans-serif; font-size: 17px;
+            font-weight: 700; color: #0369a1; letter-spacing: .5px;
+        }
+        .rec-active-nota {
+            font-size: 13px; color: #475569; margin-top: 4px;
+            white-space: pre-wrap; word-break: break-word;
+        }
+        .rec-btn-del {
+            background: #fef2f2; border: 1px solid #fecaca; color: #dc2626;
+            cursor: pointer; padding: 7px 14px; border-radius: 6px;
+            font-size: 10px; font-weight: 800; text-transform: uppercase;
+            transition: all .2s; white-space: nowrap;
+        }
+        .rec-btn-del:hover { background: #dc2626; color: #fff; }
+
+        .rec-warn {
+            margin-top: 10px; font-size: 12px; color: #b45309;
+            background: #fffbeb; border: 1px solid #fde68a;
+            border-radius: 8px; padding: 8px 12px;
+        }
+
+        /* ── Filtro multi-select (mismo patrón que viajes/choferes) ── */
+        .ms-wrapper { position: relative; }
+        .ms-trigger {
+            width: 100%; text-align: left; display: flex;
+            justify-content: space-between; align-items: center; gap: 10px;
+            cursor: pointer; background: none; font: inherit; color: inherit; border: none; padding: 0;
+        }
+        .ms-label-title {
+            font-size: 10px; font-weight: 800; text-transform: uppercase;
+            letter-spacing: 0.5px; color: #94a3b8; display: block; margin-bottom: 1px;
+        }
+        .ms-label { font-size: 14px; font-weight: 600; color: #1e293b; }
+        .ms-dropdown {
+            position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+            z-index: 200; background: white;
+            border: 1px solid #e2e8f0; border-radius: 10px;
+            box-shadow: 0 10px 24px rgba(0,0,0,0.1);
+            max-height: 260px; overflow-y: auto; padding: 4px 0;
+            min-width: 190px;
+        }
+        .ms-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 9px 14px; cursor: pointer;
+            font-size: 12px; font-weight: 600; color: #475569;
+            text-transform: none !important; letter-spacing: 0 !important;
+            user-select: none; transition: background 0.1s;
+        }
+        .ms-item:first-child {
+            color: #002a3f; font-weight: 700;
+            border-bottom: 1px solid #f1f5f9; margin-bottom: 2px;
+        }
+        .ms-item:hover { background: #f1f5f9; color: #002a3f; }
+        .ms-item input[type=checkbox] {
+            accent-color: #002a3f; flex-shrink: 0;
+            width: 14px; height: 14px; margin: 0; cursor: pointer;
         }
     </style>
 </head>
@@ -648,11 +782,43 @@
     <admin-navbar></admin-navbar>
 
     <main class="w-full px-4 md:px-8">
-        <div class="mt-6 md:mt-8 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <!-- items-stretch en movil: con items-start los contenedores flex se
+             encogen al contenido y el w-full de los hijos no llena la pantalla -->
+        <div class="mt-6 md:mt-8 mb-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
             <h2 class="text-2xl md:text-3xl font-bold text-[#002a3f] title-font">Cotizaciones</h2>
-            <div class="flex items-center gap-2">
-                <span class="text-xs text-gray-400 font-bold uppercase">Total</span>
-                <span class="text-2xl font-black text-[#002a3f]" id="total-count">0</span>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
+                <div id="ms-filter-status" class="ms-wrapper bg-white border border-gray-200 shadow-sm rounded-xl px-4 py-1.5 w-full sm:w-52" onclick="event.stopPropagation()">
+                    <button type="button" class="ms-trigger" onclick="msToggle('ms-filter-status')">
+                        <span>
+                            <span class="ms-label-title">Status</span>
+                            <span class="ms-label">Todos</span>
+                        </span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-gray-400"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="ms-dropdown hidden">
+                        <label class="ms-item"><input type="checkbox" value="all" checked onchange="msChange('ms-filter-status','all',this.checked)"><span class="ms-item-label" data-val="all">Todos</span></label>
+                        <label class="ms-item"><input type="checkbox" value="pending" onchange="msChange('ms-filter-status',this.value,this.checked)"><span class="ms-item-label" data-val="pending">Pendiente</span></label>
+                        <label class="ms-item"><input type="checkbox" value="processing" onchange="msChange('ms-filter-status',this.value,this.checked)"><span class="ms-item-label" data-val="processing">En Proceso</span></label>
+                        <label class="ms-item"><input type="checkbox" value="on-hold" onchange="msChange('ms-filter-status',this.value,this.checked)"><span class="ms-item-label" data-val="on-hold">En Espera</span></label>
+                        <label class="ms-item"><input type="checkbox" value="completed" onchange="msChange('ms-filter-status',this.value,this.checked)"><span class="ms-item-label" data-val="completed">Completada</span></label>
+                        <label class="ms-item"><input type="checkbox" value="cancelled" onchange="msChange('ms-filter-status',this.value,this.checked)"><span class="ms-item-label" data-val="cancelled">Cancelada</span></label>
+                        <label class="ms-item"><input type="checkbox" value="failed" onchange="msChange('ms-filter-status',this.value,this.checked)"><span class="ms-item-label" data-val="failed">Fallida</span></label>
+                    </div>
+                </div>
+
+                <div class="relative w-full sm:w-auto">
+                    <input type="text" id="search-input" oninput="handleSearchInput()"
+                        onkeydown="if(event.key==='Enter') applyFilters()"
+                        placeholder="Buscar cliente, ID..."
+                        class="bg-white border border-gray-200 shadow-sm rounded-xl pl-9 pr-8 py-2.5 text-sm w-full sm:w-72 focus:ring-2 focus:ring-[#002a3f]/20 outline-none">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-base">🔍</span>
+                    <button id="btn-clear-search" onclick="clearSearch()"
+                        class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500 text-xl transition-all leading-none">&times;</button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-gray-400 font-bold uppercase">Total</span>
+                    <span class="text-2xl font-black text-[#002a3f]" id="total-count">0</span>
+                </div>
             </div>
         </div>
 
@@ -784,6 +950,18 @@
                         </div>
                     </div>
 
+                    <!-- Recordatorio personal (privado por usuario) -->
+                    <div id="rec-card" class="rec-card mb-8" style="display:none;">
+                        <div class="rec-card-head">
+                            <div class="rec-card-title">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                Mi recordatorio
+                            </div>
+                            <span class="rec-card-hint">Solo vos lo recibís</span>
+                        </div>
+                        <div id="rec-body" class="rec-card-body"></div>
+                    </div>
+
                     <!-- Viaje cards -->
                     <div id="viajes-container" class="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-8"></div>
 
@@ -796,29 +974,31 @@
                 </div>
             </div>
 
-            <div class="p-4 border-t bg-white flex justify-between flex-shrink-0">
-                <div class="flex gap-3">
+            <!-- Pie: en movil los botones se acomodan en varias filas (flex-wrap +
+                 flex-1); en desktop quedan en una sola linea como antes. -->
+            <div class="p-3 sm:p-4 border-t bg-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 flex-shrink-0">
+                <div class="flex flex-wrap gap-2 sm:gap-3">
                     <button onclick="confirmDeleteOrder()"
-                        class="px-4 py-2 bg-red-100 text-red-600 rounded-lg font-bold text-xs uppercase tracking-widest hover:bg-red-200 transition border border-red-200">🗑️
+                        class="flex-1 sm:flex-none min-w-[96px] px-3 sm:px-4 py-2 bg-red-100 text-red-600 rounded-lg font-bold text-xs uppercase tracking-widest hover:bg-red-200 transition border border-red-200 flex items-center justify-center gap-1">🗑️
                         Eliminar</button>
                     <button onclick="generateWord()"
-                    class="px-6 py-2 bg-[#002a3f] text-white rounded-lg font-bold text-xs uppercase tracking-widest hover:bg-[#ed4441] transition-all shadow-md flex items-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    class="flex-1 sm:flex-none min-w-[140px] px-3 sm:px-6 py-2 bg-[#002a3f] text-white rounded-lg font-bold text-xs uppercase tracking-widest hover:bg-[#ed4441] transition-all shadow-md flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                     Descargar Word
                 </button>
                     <button onclick="sendConfirmationEmail()"
-                    class="px-6 py-2 bg-blue-600 text-white rounded-lg font-bold text-xs uppercase tracking-widest hover:bg-blue-700 transition-all shadow-md flex items-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                    class="flex-1 sm:flex-none min-w-[150px] px-3 sm:px-6 py-2 bg-blue-600 text-white rounded-lg font-bold text-xs uppercase tracking-widest hover:bg-blue-700 transition-all shadow-md flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                     Enviar Confirmación
                 </button>
                 </div>
-                <div class="flex gap-3">
+                <div class="flex gap-2 sm:gap-3">
                     <button onclick="saveChanges()" id="btn-save"
-                        class="hidden px-6 py-2 bg-green-600 text-white rounded-lg font-bold text-xs uppercase tracking-widest hover:bg-green-700 transition shadow-md">
+                        class="hidden flex-1 sm:flex-none px-4 sm:px-6 py-2 bg-green-600 text-white rounded-lg font-bold text-xs uppercase tracking-widest hover:bg-green-700 transition shadow-md">
                         Guardar Cambios
                     </button>
                     <button onclick="closeModal()"
-                        class="px-6 py-2 bg-gray-100 text-gray-600 rounded-lg font-bold text-xs uppercase tracking-widest hover:bg-gray-200 transition">
+                        class="flex-1 sm:flex-none px-4 sm:px-6 py-2 bg-gray-100 text-gray-600 rounded-lg font-bold text-xs uppercase tracking-widest hover:bg-gray-200 transition">
                         Cerrar
                     </button>
                 </div>
@@ -855,9 +1035,14 @@
         const KEY_PICKUP_TIME = '- Pick-up Time';
         const KEY_PAX = '- Passengers';
 
-        let allOrders = [];
+        let allOrders = [];      // solo la página actual (viene del servidor)
         let currentPage = 1;
-        const itemsPerPage = 20;
+        let totalItems = 0;      // total real en BD
+        let totalPages = 1;
+        let searchTerm = '';
+        let searchDebounce = null;
+        let choferesLoaded = false;
+        const itemsPerPage = 10;
         let currentOrderId = null;
         let originalStatusViaje = '';
         let currentOrderViajes = [];
@@ -956,26 +1141,40 @@
             });
         }
 
-        // ── Load orders ──
-        async function loadOrders() {
-            await loadChoferes();
+        // ── Load orders (paginación y búsqueda del lado del servidor) ──
+        async function loadOrders(page = 1) {
+            if (!choferesLoaded) { await loadChoferes(); choferesLoaded = true; }
+            currentPage = Math.max(1, page);
             try {
-                const res = await fetch(API_URL);
+                const params = new URLSearchParams({ page: currentPage, per_page: itemsPerPage });
+                if (searchTerm) params.set('search', searchTerm);
+
+                const statuses = msGet('ms-filter-status');
+                if (statuses.length) params.set('status', statuses.join(','));
+
+                const res = await fetch(`${API_URL}?${params.toString()}`);
                 if (!res.ok) throw new Error();
+
+                totalItems = parseInt(res.headers.get('X-WP-Total') || '0', 10) || 0;
+                totalPages = parseInt(res.headers.get('X-WP-TotalPages') || '1', 10) || 1;
                 allOrders = await res.json();
+
+                // Si la página quedó fuera de rango (p.ej. tras eliminar), retroceder
+                if (currentPage > totalPages && totalPages >= 1 && allOrders.length === 0 && totalItems > 0) {
+                    return loadOrders(totalPages);
+                }
                 renderTable();
             } catch {
                 document.getElementById('table-body').innerHTML = `<tr><td colspan="6" class="text-center py-10 text-red-400 font-bold text-xs uppercase">Error cargando datos</td></tr>`;
             }
         }
-        window.refreshData = () => loadOrders();
+        window.refreshData = () => loadOrders(1);
 
         // ── Table ──
         function renderTable() {
             const tbody = document.getElementById('table-body'); tbody.innerHTML = '';
-            const start = (currentPage - 1) * itemsPerPage;
-            const pageData = allOrders.slice(start, start + itemsPerPage);
-            document.getElementById('total-count').textContent = allOrders.length;
+            const pageData = allOrders; // el servidor ya envió solo esta página
+            document.getElementById('total-count').textContent = totalItems;
             updatePagination();
             if (!pageData.length) { tbody.innerHTML = `<tr><td colspan="6" class="text-center py-12 text-gray-400 font-bold text-xs uppercase tracking-wider">No se encontraron cotizaciones</td></tr>`; return; }
             pageData.forEach(o => {
@@ -1002,7 +1201,7 @@
 
         // ── Pagination ──
         function updatePagination() {
-            const total = allOrders.length; const totalPages = Math.ceil(total / itemsPerPage) || 1;
+            const total = totalItems;
             const start = (currentPage - 1) * itemsPerPage + 1, end = Math.min(currentPage * itemsPerPage, total);
             document.getElementById('pagination-info').textContent = `Mostrando ${total === 0 ? 0 : start}–${end} de ${total}`;
             const ctrl = document.getElementById('pagination-controls'); ctrl.innerHTML = '';
@@ -1012,7 +1211,201 @@
             for (let i = Math.max(1, currentPage - 2); i <= Math.min(totalPages, currentPage + 2); i++) mk(i, () => goToPage(i), i === currentPage);
             if (currentPage < totalPages) mk('▶', () => goToPage(currentPage + 1));
         }
-        function goToPage(p) { currentPage = p; renderTable(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        function goToPage(p) { loadOrders(p); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+        // ══════════════════ RECORDATORIO PERSONAL ══════════════════
+        // Privado por usuario: cada quien ve y recibe solo el suyo.
+        // Interruptor de la funcion de recordatorios (Entrega 1).
+        // En false la tarjeta queda oculta y no se consulta la API.
+        // Para activarla: poner en true, subir api/recordatorios.php y crear
+        // la tabla `recordatorios` + la columna `usuarios.email`.
+        const REC_HABILITADO = false;
+
+        const REC_API = 'api/recordatorios.php';
+        let recActual = null;
+
+        async function recCargar(cotizacionId) {
+            const body = document.getElementById('rec-body');
+            body.innerHTML = '<div style="color:#94a3b8;font-size:13px;">Cargando...</div>';
+            try {
+                const res = await fetch(`${REC_API}?cotizacion_id=${cotizacionId}`);
+                recActual = res.ok ? await res.json() : null;
+            } catch { recActual = null; }
+            recRender(cotizacionId);
+        }
+
+        function recRender(cotizacionId, aviso = '') {
+            const body = document.getElementById('rec-body');
+
+            if (recActual && recActual.id) {
+                const cuando = recFormatearFecha(recActual.fecha_hora);
+                body.innerHTML = `
+                    <div class="rec-active">
+                        <div style="min-width:0;">
+                            <div class="rec-active-when">${cuando}</div>
+                            ${recActual.nota ? `<div class="rec-active-nota">${escHtmlCot(recActual.nota)}</div>` : ''}
+                        </div>
+                        <button class="rec-btn-del" onclick="recEliminar(${recActual.id}, ${cotizacionId})">Eliminar</button>
+                    </div>
+                    ${aviso}`;
+                return;
+            }
+
+            // Sin recordatorio: formulario. Por defecto mañana 9:00 AM.
+            const m = new Date();
+            m.setDate(m.getDate() + 1);
+            m.setHours(9, 0, 0, 0);
+            const def = `${m.getFullYear()}-${String(m.getMonth()+1).padStart(2,'0')}-${String(m.getDate()).padStart(2,'0')}T09:00`;
+
+            body.innerHTML = `
+                <div class="rec-form">
+                    <div class="rec-field">
+                        <label>Fecha y hora</label>
+                        <input type="datetime-local" id="rec-fecha" class="rec-input" value="${def}">
+                    </div>
+                    <div class="rec-field rec-input-nota">
+                        <label>Nota (opcional)</label>
+                        <input type="text" id="rec-nota" class="rec-input" maxlength="300"
+                               placeholder="Ej: llamar para confirmar" onkeydown="if(event.key==='Enter') recGuardar(${cotizacionId})">
+                    </div>
+                    <button class="rec-btn" id="rec-btn-save" onclick="recGuardar(${cotizacionId})">Agregar</button>
+                </div>
+                ${aviso}`;
+        }
+
+        async function recGuardar(cotizacionId) {
+            const input = document.getElementById('rec-fecha');
+            const nota  = document.getElementById('rec-nota').value.trim();
+            const btn   = document.getElementById('rec-btn-save');
+            if (!input || !input.value) { showToastCot('Elegí fecha y hora', 'error'); return; }
+
+            // datetime-local entrega "YYYY-MM-DDTHH:MM" en hora local del navegador
+            const fecha_hora = input.value.replace('T', ' ');
+
+            btn.disabled = true;
+            try {
+                const res = await fetch(REC_API, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cotizacion_id: cotizacionId, fecha_hora, nota })
+                });
+                const data = await res.json();
+                if (!res.ok) { showToastCot(data.error || 'Error al guardar', 'error'); btn.disabled = false; return; }
+
+                recActual = data;
+                const aviso = data.sin_email
+                    ? '<div class="rec-warn">No tenés un correo asignado, así que este recordatorio no te llegará por correo. Pedile al administrador que te lo configure.</div>'
+                    : '';
+                recRender(cotizacionId, aviso);
+                showToastCot('Recordatorio agregado', 'success');
+            } catch {
+                showToastCot('Error de conexión', 'error');
+                btn.disabled = false;
+            }
+        }
+
+        async function recEliminar(id, cotizacionId) {
+            try {
+                const res = await fetch(`${REC_API}?id=${id}`, { method: 'DELETE' });
+                if (!res.ok) { showToastCot('No se pudo eliminar', 'error'); return; }
+                recActual = null;
+                recRender(cotizacionId);
+                showToastCot('Recordatorio eliminado', 'success');
+            } catch {
+                showToastCot('Error de conexión', 'error');
+            }
+        }
+
+        function recFormatearFecha(sqlDateTime) {
+            const [f, h] = String(sqlDateTime).split(' ');
+            const [Y, M, D] = f.split('-').map(Number);
+            const [hh, mm]  = (h || '00:00').split(':').map(Number);
+            const d = new Date(Y, M - 1, D, hh, mm);
+            const meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+            const h12 = hh % 12 === 0 ? 12 : hh % 12;
+            const ap  = hh < 12 ? 'AM' : 'PM';
+            return `${D}/${meses[d.getMonth()]}/${Y} · ${h12}:${String(mm).padStart(2,'0')} ${ap}`;
+        }
+
+        function escHtmlCot(str) {
+            return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+                              .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        let recToastTimer = null;
+        function showToastCot(msg, tipo = 'success') {
+            let el = document.getElementById('rec-toast');
+            if (!el) {
+                el = document.createElement('div');
+                el.id = 'rec-toast';
+                el.style.cssText = 'position:fixed;bottom:24px;right:24px;padding:14px 20px;'
+                    + 'border-radius:12px;font-size:13px;font-weight:700;color:#fff;z-index:9999;'
+                    + 'box-shadow:0 8px 30px rgba(0,0,0,.2);display:none;max-width:320px;';
+                document.body.appendChild(el);
+            }
+            el.textContent = msg;
+            el.style.background = tipo === 'error'
+                ? 'linear-gradient(135deg,#ef4444,#dc2626)'
+                : 'linear-gradient(135deg,#10b981,#059669)';
+            el.style.display = 'block';
+            clearTimeout(recToastTimer);
+            recToastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
+        }
+
+        // ── Filtro multi-select por status ──
+        const msState = {};
+        function msToggle(id) {
+            const d = document.querySelector('#' + id + ' .ms-dropdown');
+            if (!d) return;
+            const hidden = d.classList.contains('hidden');
+            document.querySelectorAll('.ms-dropdown').forEach(x => x.classList.add('hidden'));
+            if (hidden) d.classList.remove('hidden');
+        }
+        function msChange(id, value, checked) {
+            if (!msState[id]) msState[id] = new Set();
+            const state = msState[id];
+            const w = document.getElementById(id);
+            if (value === 'all') {
+                state.clear();
+                if (w) w.querySelectorAll('input[type=checkbox]').forEach(cb => { cb.checked = cb.value === 'all'; });
+            } else {
+                const allCb = w ? w.querySelector('input[value="all"]') : null;
+                if (checked) { state.add(value); if (allCb) allCb.checked = false; }
+                else { state.delete(value); if (state.size === 0 && allCb) allCb.checked = true; }
+            }
+            msUpdateLabel(id);
+            applyFilters();
+        }
+        function msUpdateLabel(id) {
+            const state = msState[id] || new Set();
+            const label = document.querySelector('#' + id + ' .ms-label');
+            if (!label) return;
+            if (state.size === 0) { label.textContent = 'Todos'; }
+            else if (state.size === 1) {
+                const val = [...state][0];
+                const el = document.querySelector('#' + id + ' .ms-item-label[data-val="' + val + '"]');
+                label.textContent = el ? el.textContent : val;
+            } else { label.textContent = state.size + ' seleccionados'; }
+        }
+        function msGet(id) { return [...(msState[id] || new Set())]; }
+        document.addEventListener('click', () => document.querySelectorAll('.ms-dropdown').forEach(d => d.classList.add('hidden')));
+
+        // ── Search (contra la BD completa, no solo la página cargada) ──
+        function applyFilters() {
+            searchTerm = document.getElementById('search-input').value.trim();
+            loadOrders(1);
+        }
+        function handleSearchInput() {
+            document.getElementById('btn-clear-search').classList.toggle('hidden', document.getElementById('search-input').value === '');
+            clearTimeout(searchDebounce);
+            searchDebounce = setTimeout(applyFilters, 350);
+        }
+        function clearSearch() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('btn-clear-search').classList.add('hidden');
+            clearTimeout(searchDebounce);
+            applyFilters();
+        }
 
         // ── View Order (Modal) ──
         function viewOrder(id) {
@@ -1031,6 +1424,16 @@
             document.getElementById('btn-save').classList.add('hidden');
 
             document.getElementById('modal-title').textContent = `Cotización ${formatCotId(o.id)}`;
+
+            // Recordatorio personal de esta cotización
+            recActual = null;
+            const recCard = document.getElementById('rec-card');
+            if (REC_HABILITADO) {
+                if (recCard) recCard.style.display = '';
+                recCargar(id);
+            } else if (recCard) {
+                recCard.style.display = 'none';
+            }
             const sv = o.status;
             const pill = document.getElementById('modal-status-pill');
             pill.className = `status-pill status-pill-clickable ${statusClass(sv)}`; pill.innerHTML = `<span class="status-dot"></span> ${translateStatus(sv)}`;
@@ -1281,7 +1684,9 @@
                         <button onclick="toggleViajeEdit('${prefix}')" id="btn-edit-${prefix}" class="btn-section-edit">Editar</button>
                     </div>
                     <div class="operation-card-body space-y-5">
-                        <div class="grid grid-cols-2 gap-4">${logHTML}</div>
+                        <!-- 1 columna en movil: Origen/Destino traen direcciones
+                             largas que en 2 columnas quedan ilegibles -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${logHTML}</div>
 
                         <div class="${bgFill} ${bgBorder} -mx-5 -mb-5 p-5 border-t">
                             <div class="operation-section-label ${lblColor}">Asignación Operativa</div>
@@ -1408,7 +1813,7 @@
 
             // Método de pago — editable (el cliente no lo selecciona en el formulario)
             const currentMethod = o.payment_method_title || '';
-            const methodOptions = ['', 'Cash', 'Credit Card', 'PayPal', 'Paypal?'];
+            const methodOptions = ['', 'Cash', 'Credit Card', 'PayPal', 'PayPal ?', 'Transferencia bancaria'];
             // Si el método actual no está en la lista (legacy de WooCommerce), incluirlo
             if (currentMethod && !methodOptions.includes(currentMethod)) {
                 methodOptions.push(currentMethod);
@@ -1433,10 +1838,13 @@
                 const label = tipoLabel[v.tipo] || v.tipo;
                 const ruta = v.destino || v.hotel || label;
                 const display = ruta !== label ? `${label} — ${ruta}` : label;
+                // gap-3 + min-w-0 en el texto y shrink-0 en el campo: sin esto el
+                // contenedor del input (w-36) se encoge cuando la ruta es larga y
+                // el monto queda ilegible mientras se escribe.
                 container.innerHTML += `
-                    <div class="flex justify-between items-center text-sm">
-                        <span class="font-bold uppercase opacity-50 text-[10px] tracking-widest">${display}</span>
-                        <div class="flex items-center gap-1 w-36">
+                    <div class="flex justify-between items-center gap-3 text-sm">
+                        <span class="font-bold uppercase opacity-50 text-[10px] tracking-widest min-w-0 break-words leading-snug">${display}</span>
+                        <div class="flex items-center gap-1 w-36 shrink-0">
                             <span class="font-bold text-base text-[#002a3f]">$</span>
                             <input type="number" step="0.01" id="${inputId}"
                                 value="${subtotalVal ? String(subtotalVal).replace(/"/g, '&quot;') : ''}"
@@ -1474,10 +1882,13 @@
                 if (inp) subtotal += parseFloat(inp.value) || 0;
             });
 
-            // Calcular fees (5% redondeado al entero más cercano, como WooCommerce)
+            // Calcular fees: 5% redondeado SIEMPRE HACIA ARRIBA al entero.
+            // 5.01 -> 6 ; 5.00 se queda en 5.
+            // El Math.round(...*100)/100 previo ajusta al centavo para que un
+            // arrastre de coma flotante (ej. 8.950000000000001) no empuje de mas.
             let fees = 0;
             if ((hasFeePaymentMethod(paymentMethod) || hasOriginalFees) && subtotal > 0) {
-                fees = Math.round(subtotal * 0.05);
+                fees = Math.ceil(Math.round(subtotal * 0.05 * 100) / 100);
             }
 
             const total = subtotal + fees;
@@ -1607,6 +2018,13 @@
             <p style="margin:0 0 16px;"><b>Pick-up time at the airport</b><br>Your pickup at the airport is based on the arrival time of your flight (s); however, the process of immigration, baggage claim and customs takes time, so your driver will be waiting for you.</p>
             <p style="margin:0 0 16px;"><b>Flight tracking</b><br>We monitor your flight in real time through <a href="https://www.flightradar24.com/data/airports/lir" style="color:#4a2a4d;text-decoration:underline;">flightradar24.com</a>, so we will be aware of any changes in your flight (delay, diversion, cancellation, etc.).</p>
             <p style="margin:0 0 16px;"><b>Return to LIR Airport</b><br>A reminder will be sent to your email the day before your departure date.</p>
+            <p style="margin:0 0 16px;"><b>Cancellation policy</b><br>If you must cancel or reschedule your transportation reservation, we respectfully request at least 24 hours notice.</p>
+            <p style="margin:0 0 16px;">For prepaid services:</p>
+            <ul style="margin:0 0 16px;padding-left:20px;">
+                <li style="margin-bottom:6px;">48 hours or more before the scheduled service: 100% refund.</li>
+                <li style="margin-bottom:6px;">24 to less than 48 hours before the scheduled service: 50% refund.</li>
+                <li>Less than 24 hours before the scheduled service or no-shows: No refund.</li>
+            </ul>
             <p style="margin:0 0 16px;"><b>Gratuity</b><br>It is customary to tip between 15% and 20% of the transportation rate.</p>
             <p style="margin:0 0 16px;">Payment is made to your driver in USD or Costa Rican Colones upon completion of each service.</p>
 
@@ -2325,8 +2743,7 @@
                     return;
                 }
                 closeModal();
-                allOrders = allOrders.filter(o => o.id !== orderId);
-                renderTable();
+                await loadOrders(currentPage);
             } catch (err) {
                 console.error('Error eliminando cotización:', err);
                 alert('Error de conexión al eliminar la cotización.');

@@ -406,6 +406,27 @@ function transformarReservaParaFrontend($r)
         $metaData = buildMetaDataLegacy($r);
     }
 
+    // Extraer transaction_id de raw_data (PayPal capture ID)
+    if (!empty($r['raw_data'])) {
+        $rawOrder = json_decode($r['raw_data'], true);
+        if ($rawOrder) {
+            $txnId = null;
+            if (!empty($rawOrder['transaction_id'])) {
+                $txnId = $rawOrder['transaction_id'];
+            } elseif (!empty($rawOrder['meta_data']) && is_array($rawOrder['meta_data'])) {
+                foreach ($rawOrder['meta_data'] as $m) {
+                    if (($m['key'] ?? '') === '_transaction_id' && !empty($m['value'])) {
+                        $txnId = is_array($m['value']) ? ($m['value'][0] ?? null) : $m['value'];
+                        break;
+                    }
+                }
+            }
+            if ($txnId) {
+                $metaData[] = ['key' => '_transaction_id', 'value' => $txnId];
+            }
+        }
+    }
+
     // Agregar metadata de privacidad
     $metaData[] = ['key' => 'privacy_show_email', 'value' => (!empty($r['privacy_show_email']) && $r['privacy_show_email'] == '1') ? '1' : '0'];
     $metaData[] = ['key' => 'privacy_show_phone', 'value' => (!empty($r['privacy_show_phone']) && $r['privacy_show_phone'] == '1') ? '1' : '0'];

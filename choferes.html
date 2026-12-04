@@ -841,6 +841,81 @@
             grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.3fr) minmax(0, 1.4fr) minmax(0, 1.5fr);
             align-items: center;
         }
+
+        /* Multi-select con checkboxes */
+        .ms-wrapper { position: relative; }
+        .ms-trigger {
+            width: 100%; text-align: left; display: flex;
+            justify-content: space-between; align-items: center;
+            cursor: pointer; background: none; font: inherit; color: inherit; border: none; padding: 0;
+        }
+        .ms-dropdown {
+            position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+            z-index: 200; background: white;
+            border: 1px solid #e2e8f0; border-radius: 10px;
+            box-shadow: 0 10px 24px rgba(0,0,0,0.1);
+            max-height: 240px; overflow-y: auto; padding: 4px 0;
+        }
+        .ms-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 9px 14px; cursor: pointer;
+            font-size: 12px; font-weight: 600; color: #475569;
+            text-transform: none !important; letter-spacing: 0 !important;
+            user-select: none; transition: background 0.1s;
+        }
+        .ms-item:first-child {
+            color: #002a3f; font-weight: 700;
+            border-bottom: 1px solid #f1f5f9; margin-bottom: 2px;
+        }
+        .ms-item:hover { background: #f1f5f9; color: #002a3f; }
+        .ms-item input[type=checkbox] {
+            accent-color: #002a3f; flex-shrink: 0;
+            width: 14px; height: 14px; margin: 0; cursor: pointer;
+        }
+
+        /* Toggle switch filtro subchofer */
+        .switch-filtro {
+            position: relative;
+            display: inline-block;
+            width: 36px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+        .switch-filtro input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .switch-filtro .slider-f {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #cbd5e1;
+            border-radius: 20px;
+            transition: .3s;
+        }
+        .switch-filtro .slider-f:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            border-radius: 50%;
+            transition: .3s;
+        }
+        .switch-filtro input:checked + .slider-f {
+            background-color: #002a3f;
+        }
+        .switch-filtro input:checked + .slider-f:before {
+            transform: translateX(16px);
+        }
+
+        #driver-filter-subchofer option {
+            color: #1e293b;
+            background-color: #ffffff;
+        }
     </style>
 </head>
 
@@ -881,6 +956,13 @@
                             class="px-4 py-2 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-white/30 w-64"
                             placeholder="Seleccionar fecha...">
                     </div>
+                    <div id="driver-subchofer-filter" style="display:none; flex-direction:column; gap:4px;">
+                        <label class="text-white/60 text-xs uppercase tracking-widest font-bold">Filtrar Subchofer</label>
+                        <select id="driver-filter-subchofer" onchange="syncSubchoferFilter(this.value)"
+                            class="px-4 py-2 rounded-lg bg-white/10 border border-white/20 text-white focus:outline-none focus:ring-2 focus:ring-white/30 w-48 text-sm">
+                            <option value="all">Todos</option>
+                        </select>
+                    </div>
                     <button onclick="clearDriverDateFilter()"
                         class="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg text-sm font-bold uppercase tracking-wide transition-all mt-auto">
                         Mostrar Todo
@@ -897,70 +979,40 @@
 
             <div class="w-full md:w-48 input-group">
                 <label>Tipo de Viaje</label>
-                <select id="filter-type" onchange="applyFilters()" class="custom-input">
-                    <option value="all">Todos</option>
-                    <option value="arrival">Solo Llegadas</option>
-                    <option value="departure">Solo Salidas</option>
-                    <option value="interno">Solo Internos</option>
-                </select>
+                <div class="ms-wrapper custom-input" id="ms-filter-type" onclick="event.stopPropagation()">
+                    <button type="button" class="ms-trigger" onclick="msToggle('ms-filter-type')">
+                        <span class="ms-label">Todos</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="ms-dropdown hidden">
+                        <label class="ms-item"><input type="checkbox" value="all" checked onchange="msChange('ms-filter-type','all',this.checked)"><span class="ms-item-label" data-val="all">Todos</span></label>
+                        <label class="ms-item"><input type="checkbox" value="arrival" onchange="msChange('ms-filter-type',this.value,this.checked)"><span class="ms-item-label" data-val="arrival">Llegadas</span></label>
+                        <label class="ms-item"><input type="checkbox" value="departure" onchange="msChange('ms-filter-type',this.value,this.checked)"><span class="ms-item-label" data-val="departure">Salidas</span></label>
+                        <label class="ms-item"><input type="checkbox" value="interno" onchange="msChange('ms-filter-type',this.value,this.checked)"><span class="ms-item-label" data-val="interno">Internos</span></label>
+                    </div>
+                </div>
             </div>
 
             <div class="w-full md:w-48 input-group">
                 <label>Chofer</label>
-                <select id="filter-driver" onchange="applyFilters()" class="custom-input">
-                    <option value="all">Todos</option>
-                    <option value="Pedro">Pedro</option>
-                    <option value="Fermín">Fermín</option>
-                    <option value="Manuel Alvarado">Manuel Alvarado</option>
-                    <option value="Albán">Albán</option>
-                    <option value="Chayo">Chayo</option>
-                    <option value="Alex Fila">Alex Fila</option>
-                    <option value="Alex Montero">Alex Montero</option>
-                    <option value="Daniel (Guardia)">Daniel (Guardia)</option>
-                    <option value="Gabriela">Gabriela</option>
-                    <option value="Tatiana (La Cruz)">Tatiana (La Cruz)</option>
-                    <option value="Roger">Roger</option>
-                    <option value="Jose (Pelón)">Jose (Pelón)</option>
-                    <option value="Esteban">Esteban</option>
-                    <option value="Marcos (primo Fermín)">Marcos (primo Fermín)</option>
-                    <option value="Jose (Cartagena)">Jose (Cartagena)</option>
-                    <option value="Rafa">Rafa</option>
-                    <option value="Kenneth (Belén)">Kenneth (Belén)</option>
-                    <option value="Martín (La Cruz)">Martín (La Cruz)</option>
-                    <option value="Julio">Julio</option>
-                    <option value="Don Manuel">Don Manuel</option>
-                    <option value="Rigoberto">Rigoberto</option>
-                    <option value="no_asignado">No asignado</option>
-                </select>
+                <div class="ms-wrapper custom-input" id="ms-filter-driver" onclick="event.stopPropagation()">
+                    <button type="button" class="ms-trigger" onclick="msToggle('ms-filter-driver')">
+                        <span class="ms-label">Todos</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="ms-dropdown hidden"></div>
+                </div>
             </div>
 
             <div class="w-full md:w-48 input-group">
                 <label>Subchofer</label>
-                <select id="filter-subchofer" onchange="applyFilters()" class="custom-input">
-                    <option value="all">Todos</option>
-                    <option value="Pedro">Pedro</option>
-                    <option value="Fermín">Fermín</option>
-                    <option value="Manuel Alvarado">Manuel Alvarado</option>
-                    <option value="Albán">Albán</option>
-                    <option value="Chayo">Chayo</option>
-                    <option value="Alex Fila">Alex Fila</option>
-                    <option value="Alex Montero">Alex Montero</option>
-                    <option value="Daniel (Guardia)">Daniel (Guardia)</option>
-                    <option value="Gabriela">Gabriela</option>
-                    <option value="Tatiana (La Cruz)">Tatiana (La Cruz)</option>
-                    <option value="Roger">Roger</option>
-                    <option value="Jose (Pelón)">Jose (Pelón)</option>
-                    <option value="Esteban">Esteban</option>
-                    <option value="Marcos (primo Fermín)">Marcos (primo Fermín)</option>
-                    <option value="Jose (Cartagena)">Jose (Cartagena)</option>
-                    <option value="Rafa">Rafa</option>
-                    <option value="Kenneth (Belén)">Kenneth (Belén)</option>
-                    <option value="Martín (La Cruz)">Martín (La Cruz)</option>
-                    <option value="Julio">Julio</option>
-                    <option value="Don Manuel">Don Manuel</option>
-                    <option value="Rigoberto">Rigoberto</option>
-                    <option value="no_asignado">Sin subchofer</option>
-                </select>
+                <div class="ms-wrapper custom-input" id="ms-filter-subchofer" onclick="event.stopPropagation()">
+                    <button type="button" class="ms-trigger" onclick="msToggle('ms-filter-subchofer')">
+                        <span class="ms-label">Todos</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="ms-dropdown hidden"></div>
+                </div>
             </div>
 
             <div class="w-full md:w-64 input-group">
@@ -1184,7 +1236,9 @@
         let allTrips = [];
         let datePicker;
         let isIndexing = false;
-        let CHOFER_MAP = {}; // link_param → nombre (dinámico desde BD)
+        let CHOFER_MAP = {};      // link_param → nombre
+        let CHOFER_FLAG_MAP = {}; // link_param → mostrar_filtro_rol (0/1)
+        let CHOFER_NAMES = [];    // nombres de todos los choferes (para dropdown subchofer)
 
         function getInitials(name) {
             if (!name) return "##";
@@ -1215,6 +1269,36 @@
             return text.substring(0, maxLength) + '...';
         }
 
+        function escAttr(s) {
+            return String(s ?? '')
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        // Convierte las URLs de una nota en enlaces que el chofer puede tocar.
+        // Se escapa PRIMERO y despues se insertan los <a>: estas notas se ven en
+        // la vista publica del chofer, asi que nunca se debe inyectar HTML crudo.
+        const URL_RE = /(https?:\/\/[^\s<]+|www\.[^\s<]+)/gi;
+
+        function linkifyNotes(text) {
+            const safe = escAttr(text);
+            return safe.replace(URL_RE, (match) => {
+                // No arrastrar la puntuacion final al enlace (ej. "...goo.gl/abc.")
+                const trail = match.match(/(&(?:amp|quot|#39|lt|gt);|[.,;:!?)\]}]+)$/);
+                const url = trail ? match.slice(0, -trail[0].length) : match;
+                const rest = trail ? trail[0] : '';
+                if (!url) return match;
+                const href = url.toLowerCase().startsWith('www.') ? 'https://' + url : url;
+                return `<a href="${href}" target="_blank" rel="noopener noreferrer"
+                          class="text-blue-600 underline font-semibold break-all">${url}</a>${rest}`;
+            });
+        }
+
+        function tieneEnlace(text) {
+            URL_RE.lastIndex = 0;
+            return !!text && URL_RE.test(text);
+        }
+
         window.refreshData = function () {
             allTrips = [];
             startBackgroundIndexing();
@@ -1226,32 +1310,91 @@
         }
 
         async function loadChoferMap() {
-            // Endpoint público — sin auth, usado cuando el chofer accede a su link
             try {
                 const res = await fetch('api/chofer_map.php');
-                if (res.ok) CHOFER_MAP = await res.json();
-            } catch (e) { /* fallback: usa el param como nombre directo */ }
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.map) {
+                        CHOFER_MAP      = data.map;
+                        CHOFER_FLAG_MAP = data.flags || {};
+                        CHOFER_NAMES    = data.names || [];
+                    } else {
+                        CHOFER_MAP = data;
+                    }
+                }
+            } catch (e) {}
+        }
+
+        // ── Multi-select ──
+        const msState = {};
+        function msToggle(id) {
+            const d = document.querySelector('#'+id+' .ms-dropdown');
+            if (!d) return;
+            const hidden = d.classList.contains('hidden');
+            document.querySelectorAll('.ms-dropdown').forEach(x => x.classList.add('hidden'));
+            if (hidden) d.classList.remove('hidden');
+        }
+        function msChange(id, value, checked) {
+            if (!msState[id]) msState[id] = new Set();
+            const state = msState[id];
+            const w = document.getElementById(id);
+            if (value === 'all') {
+                state.clear();
+                if (w) w.querySelectorAll('input[type=checkbox]').forEach(cb => { cb.checked = cb.value === 'all'; });
+            } else {
+                const allCb = w ? w.querySelector('input[value="all"]') : null;
+                if (checked) { state.add(value); if (allCb) allCb.checked = false; }
+                else { state.delete(value); if (state.size === 0 && allCb) allCb.checked = true; }
+            }
+            msUpdateLabel(id);
+            applyFilters();
+        }
+        function msUpdateLabel(id) {
+            const state = msState[id] || new Set();
+            const label = document.querySelector('#'+id+' .ms-label');
+            if (!label) return;
+            if (state.size === 0) { label.textContent = 'Todos'; }
+            else if (state.size === 1) {
+                const val = [...state][0];
+                const el = document.querySelector('#'+id+' .ms-item-label[data-val="'+val+'"]');
+                label.textContent = el ? el.textContent : val;
+            } else { label.textContent = state.size + ' seleccionados'; }
+        }
+        function msGet(id) { return [...(msState[id] || new Set())]; }
+        function msReset(id) {
+            msState[id] = new Set();
+            const w = document.getElementById(id);
+            if (w) { w.querySelectorAll('input[type=checkbox]').forEach(cb => { cb.checked = cb.value === 'all'; }); msUpdateLabel(id); }
+        }
+        function msPopulate(id, names, extraOpt) {
+            const dropdown = document.querySelector('#'+id+' .ms-dropdown');
+            if (!dropdown) return;
+            const state = msState[id] || new Set();
+            const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+            dropdown.innerHTML =
+                '<label class="ms-item"><input type="checkbox" value="all"'+(state.size===0?' checked':'')+' onchange="msChange(\''+id+'\',\'all\',this.checked)"><span class="ms-item-label" data-val="all">Todos</span></label>' +
+                names.map(n => '<label class="ms-item"><input type="checkbox" value="'+esc(n)+'"'+(state.has(n)?' checked':'')+' onchange="msChange(\''+id+'\',this.value,this.checked)"><span class="ms-item-label" data-val="'+esc(n)+'">'+esc(n)+'</span></label>').join('') +
+                (extraOpt ? '<label class="ms-item"><input type="checkbox" value="'+esc(extraOpt.value)+'"'+(state.has(extraOpt.value)?' checked':'')+' onchange="msChange(\''+id+'\',this.value,this.checked)"><span class="ms-item-label" data-val="'+esc(extraOpt.value)+'">'+esc(extraOpt.label)+'</span></label>' : '');
+            msUpdateLabel(id);
+        }
+        document.addEventListener('click', () => document.querySelectorAll('.ms-dropdown').forEach(d => d.classList.add('hidden')));
+
+        let publicSubchoferFilter = 'all';
+        function syncSubchoferFilter(value) {
+            publicSubchoferFilter = value;
+            applyFilters();
         }
 
         async function loadChoferes() {
-            // Con auth — usado en vista admin; también actualiza filtros
             try {
                 const res = await fetch('api/choferes.php');
                 if (!res.ok) return;
                 const data = await res.json();
                 data.forEach(c => { if (c.link_param) CHOFER_MAP[c.link_param] = c.nombre; });
                 const names = data.map(c => c.nombre);
-                ['filter-driver', 'filter-subchofer'].forEach(filterId => {
-                    const sel = document.getElementById(filterId);
-                    if (!sel) return;
-                    const noAsignado = filterId === 'filter-subchofer'
-                        ? '<option value="no_asignado">Sin subchofer</option>'
-                        : '<option value="no_asignado">No asignado</option>';
-                    sel.innerHTML = `<option value="all">Todos</option>` +
-                        names.map(n => `<option value="${n}">${n}</option>`).join('') +
-                        noAsignado;
-                });
-            } catch (e) { /* mantiene opciones hardcoded si falla */ }
+                msPopulate('ms-filter-driver', names, { value: 'no_asignado', label: 'No asignado' });
+                msPopulate('ms-filter-subchofer', names, { value: 'no_asignado', label: 'Sin subchofer' });
+            } catch (e) {}
         }
 
         window.onload = async () => {
@@ -1288,6 +1431,17 @@
 
                 const driverSelect = document.getElementById('filter-driver');
                 if (driverSelect) driverSelect.value = realDriverName;
+
+                if (CHOFER_FLAG_MAP[choferParam]) {
+                    const filterDiv = document.getElementById('driver-subchofer-filter');
+                    if (filterDiv) {
+                        filterDiv.style.display = 'flex';
+                        const sel = document.getElementById('driver-filter-subchofer');
+                        sel.innerHTML = '<option value="all">Todos</option>' +
+                            CHOFER_NAMES.map(n => `<option value="${escHtml(n)}">${escHtml(n)}</option>`).join('') +
+                            '<option value="no_asignado">Sin subchofer</option>';
+                    }
+                }
             } else {
                 // Vista admin — cargar choferes con auth y popular filtros dinámicamente
                 await loadChoferes();
@@ -1731,9 +1885,7 @@
 
         function applyFilters() {
             const range = datePicker.selectedDates;
-            const typeFilter = document.getElementById('filter-type').value;
-            const driverFilter = document.getElementById('filter-driver').value;
-            const subchoferFilter = document.getElementById('filter-subchofer').value;
+            const typeValues = msGet('ms-filter-type');
             const searchText = document.getElementById('search-text').value.toLowerCase();
 
             // Filtro estricto: Solo mostrar viajes confirmados o contactados, y excluir reservas canceladas
@@ -1745,26 +1897,31 @@
                 const end = range[1]; end.setHours(23, 59, 59, 999);
                 filtered = filtered.filter(t => t.raw_date >= start && t.raw_date <= end);
             }
-            if (typeFilter !== 'all') filtered = filtered.filter(t => t.type === typeFilter);
-            if (driverFilter !== 'all') {
-                if (driverFilter === 'no_asignado') {
-                    filtered = filtered.filter(t => !t.driver || t.driver.trim() === '' || t.driver === 'No asignado');
-                } else if (choferPublicoNombre) {
-                    // Vista pública: mostrar donde es chofer principal O subchofer
-                    filtered = filtered.filter(t =>
-                        (t.driver && t.driver.trim() === driverFilter) ||
-                        (t.subchofer && t.subchofer.trim() === driverFilter)
-                    );
-                } else {
-                    filtered = filtered.filter(t => t.driver && t.driver.trim() === driverFilter);
+            if (typeValues.length > 0) filtered = filtered.filter(t => typeValues.includes(t.type));
+            if (choferPublicoNombre) {
+                filtered = filtered.filter(t =>
+                    (t.driver && t.driver.trim() === choferPublicoNombre) ||
+                    (t.subchofer && t.subchofer.trim() === choferPublicoNombre)
+                );
+            } else {
+                const driverValues = msGet('ms-filter-driver');
+                if (driverValues.length > 0) {
+                    filtered = filtered.filter(t => {
+                        const noAsig = driverValues.includes('no_asignado') && (!t.driver || t.driver.trim() === '' || t.driver === 'No asignado');
+                        const specific = driverValues.filter(v => v !== 'no_asignado').some(v => t.driver && t.driver.trim() === v);
+                        return noAsig || specific;
+                    });
                 }
             }
-            if (subchoferFilter !== 'all') {
-                if (subchoferFilter === 'no_asignado') {
-                    filtered = filtered.filter(t => !t.subchofer || t.subchofer.trim() === '');
-                } else {
-                    filtered = filtered.filter(t => t.subchofer && t.subchofer.trim() === subchoferFilter);
-                }
+            const subchoferValues = choferPublicoNombre
+                ? (publicSubchoferFilter !== 'all' ? [publicSubchoferFilter] : [])
+                : msGet('ms-filter-subchofer');
+            if (subchoferValues.length > 0) {
+                filtered = filtered.filter(t => {
+                    const noAsig = subchoferValues.includes('no_asignado') && (!t.subchofer || t.subchofer.trim() === '');
+                    const specific = subchoferValues.filter(v => v !== 'no_asignado').some(v => t.subchofer && t.subchofer.trim() === v);
+                    return noAsig || specific;
+                });
             }
             if (searchText) {
                 filtered = filtered.filter(t => t.client.toLowerCase().includes(searchText) || t.route.toLowerCase().includes(searchText) || t.id.toString().includes(searchText) || formatOrderId(t.id).toLowerCase().includes(searchText));
@@ -1809,8 +1966,13 @@
                         <td data-label="Subchofer" class="text-sm font-semibold text-gray-500">${trip.subchofer && trip.subchofer.trim() !== '' ? trip.subchofer : '--'}</td>
                         <td data-label="Precio" class="text-sm font-bold text-green-600">${trip.showFinanciero ? '$' + trip.tripPrice.toFixed(2) : '$ ***'}</td>
                         <td data-label="Método" class="text-sm ${trip.showFinanciero && trip.paymentMethod && !trip.paymentMethod.toLowerCase().includes('cash') ? 'font-extrabold text-gray-800' : 'font-semibold text-gray-500'}">${trip.showFinanciero ? trip.paymentMethod : '***'}</td>
-                        <td data-label="Notas" class="text-sm text-gray-600 font-semibold" title="${trip.driverNotes || ''}">
-                            ${truncateText(trip.driverNotes) || '--'}
+                        <td data-label="Notas" class="text-sm text-gray-600 font-semibold" title="${escAttr(trip.driverNotes || '')}">
+                            ${trip.driverNotes
+                                ? (tieneEnlace(trip.driverNotes)
+                                    // Con enlace: se muestra completa, truncarla romperia la URL
+                                    ? linkifyNotes(trip.driverNotes)
+                                    : escAttr(truncateText(trip.driverNotes)))
+                                : '--'}
                         </td>
                         <td data-label="Acción" class="pr-6 text-right">
                             <button onclick="openTripDetail(${idx})" class="bg-[#002a3f] text-white px-4 py-2 rounded-lg font-bold uppercase text-xs hover:bg-[#ed4441] transition-all" title="Ver detalle">
@@ -1998,7 +2160,10 @@
 
             document.getElementById('trip-display-meta-chofer').innerText = assign.driver;
             document.getElementById('trip-display-meta-subchofer').innerText = assign.codriver;
-            document.getElementById('trip-display-meta-nota_choferes').innerText = assign.driverNotes;
+            // innerHTML (no innerText) para que las URLs queden como enlaces
+            // tocables. linkifyNotes escapa el texto antes de insertarlo.
+            document.getElementById('trip-display-meta-nota_choferes').innerHTML =
+                linkifyNotes(assign.driverNotes);
 
             // Estatus del Viaje - removido del UI
 
@@ -2287,6 +2452,8 @@
                 const linkDisplay = c.link_param
                     ? `<span class="font-mono text-[11px] text-blue-600">${c.link_param}</span>`
                     : '<span class="text-gray-300 italic text-xs">Sin link</span>';
+                const filtroActivo = c.mostrar_filtro_rol ? 1 : 0;
+                const filtroTitle  = filtroActivo ? 'Desactivar filtro subchofer' : 'Activar filtro subchofer en cronograma';
                 return `
                 <div id="chofer-row-${c.id}" class="grid-chofer border-b hover:bg-gray-50">
                     <div class="py-2 pr-2 font-semibold text-[#002a3f] truncate">${escHtml(c.nombre)}</div>
@@ -2299,6 +2466,10 @@
                         </button>` : ''}
                     </div>
                     <div class="py-2 flex justify-end gap-1 whitespace-nowrap">
+                        <label class="switch-filtro" title="${filtroTitle}">
+                            <input type="checkbox" ${filtroActivo ? 'checked' : ''} onchange="toggleFiltroRol(${c.id}, this.checked)">
+                            <span class="slider-f"></span>
+                        </label>
                         <button onclick="startEditChofer(${c.id})"
                             class="px-2 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold rounded transition-all">
                             Editar
@@ -2411,6 +2582,20 @@
             }
         }
 
+        async function toggleFiltroRol(id, newVal) {
+            try {
+                const res = await fetch(`api/choferes.php?id=${id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mostrar_filtro_rol: newVal ? 1 : 0 })
+                });
+                if (!res.ok) throw new Error();
+                await refreshAdminChoferesList();
+            } catch (e) {
+                alert('Error al actualizar filtro de subchofer.');
+            }
+        }
+
         function copyChoferLink(btn, link_param) {
             const url = getChoferLink(link_param);
 
@@ -2448,22 +2633,10 @@
         }
 
         function reloadChofereFilters() {
-            // Recarga los selects de filtro de chofer y subchofer con datos actualizados
             fetch('api/choferes.php').then(r => r.json()).then(data => {
                 const names = data.map(c => c.nombre);
-                ['filter-driver', 'filter-subchofer'].forEach(filterId => {
-                    const sel = document.getElementById(filterId);
-                    if (!sel) return;
-                    const currentVal = sel.value;
-                    const noAsignado = filterId === 'filter-subchofer'
-                        ? '<option value="no_asignado">Sin subchofer</option>'
-                        : '<option value="no_asignado">No asignado</option>';
-                    sel.innerHTML = `<option value="all">Todos</option>` +
-                        names.map(n => `<option value="${escHtml(n)}">${escHtml(n)}</option>`).join('') +
-                        noAsignado;
-                    sel.value = names.includes(currentVal) || currentVal === 'all' || currentVal === 'no_asignado'
-                        ? currentVal : 'all';
-                });
+                msPopulate('ms-filter-driver', names, { value: 'no_asignado', label: 'No asignado' });
+                msPopulate('ms-filter-subchofer', names, { value: 'no_asignado', label: 'Sin subchofer' });
             }).catch(() => {});
         }
 

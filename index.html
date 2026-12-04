@@ -1102,11 +1102,8 @@
                                 <span class="text-gray-500 text-sm uppercase font-bold">Tipo:</span>
                                 <span id="general-trip-type" class="font-black text-[#002a3f] uppercase text-lg"></span>
                             </div>
-                            <div class="info-pill bg-white shadow-sm">
-                                <span class="text-gray-500 text-sm uppercase font-bold">Pax:</span>
-                                <span id="general-pax-value" class="font-black text-[#002a3f] text-lg"></span>
-                            </div>
-
+                            <!-- Pax se muestra por viaje en cada tarjeta (una orden puede traer
+                                 viajes con distinta cantidad de pasajeros) -->
                         </div>
                     </div>
 
@@ -1327,7 +1324,7 @@
                 return `Hi ${firstName}. This is Mónica, with Liberia Airport Shuttle (Costa Rica). We are all set to pick *${pax} people* up at Liberia Airport (LIR) tomorrow, *${fecha}*, on flight ${vuelo} (arriving at ${hora}), to be taken to *${hotel}*. _Please confirm that everything is still on._${rateLine}\n\n•Your driver will be outside of customs area holding a sign with your name on it. If having trouble finding the driver, please contact us and head to the outside of the Bar Imperial/Britt café. You will see a set of tables and chairs in that outside part.\n\n•For safety reasons, do not accept help from anyone other than a representative of Liberia Airport Shuttle.\n(There are people outside offering help to carry the luggage, but for YOUR SAFETY, I recommend you not to give your luggage to any of them as they do not work with our company).`;
             } else {
                 const departureRate = isCash ? ` The rate is ${ratePerTrip} USD, payable to your driver in USD cash.` : '';
-                return `Hi ${firstName}. This is Mónica, with Liberia Airport Shuttle. I hope you're enjoying your time in Costa Rica! We are all set to pick *${pax} people* up at ${hotel} tomorrow, ${fecha}, at ${hora}.${departureRate}\n\nMay I have your room number, please? Your driver will need it at the entrance, but he will meet you at the lobby.`;
+                return `Hi ${firstName}. This is Mónica, with Liberia Airport Shuttle. I hope you're enjoying your time in Costa Rica! We are all set to pick *${pax} people* up at ${hotel} tomorrow, ${fecha}, at ${hora}.${departureRate}\n\nMay I have your room number (if applicable), please? Your driver will need it at the entrance, but he will meet you at the lobby/front desk area.`;
             }
         }
 
@@ -2165,6 +2162,7 @@
                 const fechaDisplay = viaje.fecha ? formatDateShort(viaje.fecha) : '--';
                 const horaDisplay = viaje.hora ? formatTime12h(viaje.hora) : '--';
                 const vueloDisplay = (viaje.vuelo || '--').toUpperCase();
+                const paxDisplay = viaje.pax || 1;
                 const hotelDisplay = viaje.hotel || '';
                 const destinoDisplay = viaje.destino || '';
 
@@ -2215,6 +2213,10 @@
                                 <p class="meta-field-label text-gray-400">Vuelo</p>
                                 <p id="display-${prefix}_vuelo" class="meta-field-value text-base">${vueloDisplay}</p>
                                 <input type="text" id="input-${prefix}_vuelo" oninput="checkForChanges()" value="${viaje.vuelo || ''}" class="hidden input-editable mt-1 uppercase">
+                            </div>
+                            <div>
+                                <p class="meta-field-label text-gray-400">Pax</p>
+                                <p class="meta-field-value text-base font-black text-[#002a3f]">${paxDisplay}</p>
                             </div>
                             <div class="col-span-2">
                                 <p class="meta-field-label text-gray-400">Hotel</p>
@@ -2453,8 +2455,8 @@
             }
             if (displayHotelName === 'Transfer') displayHotelName = 'Hotel no especificado';
 
-            // Calcular tipo de viaje y pax
-            let tripTypeFormatted, paxDisplay;
+            // Calcular tipo de viaje (el pax se muestra por viaje en cada tarjeta)
+            let tripTypeFormatted;
 
             if (o.viajes && o.viajes.length > 0) {
                 const arrivals = o.viajes.filter(v => v.tipo === 'llegada').length;
@@ -2476,18 +2478,13 @@
                 } else {
                     tripTypeFormatted = `${totalViajes} Viajes`;
                 }
-
-                // Pax: mostrar el máximo pax de los viajes individuales
-                paxDisplay = Math.max(...o.viajes.map(v => v.pax || 1));
             } else {
                 const tripRaw = deepScanMeta(o, "- Type of Trip");
                 tripTypeFormatted = translateTripType(o, tripRaw);
-                paxDisplay = (deepScanMeta(o, "Passengers") || o.line_items?.[0]?.quantity || '1').toString().split('-')[0].trim();
             }
 
             document.getElementById('general-service-info').classList.remove('hidden');
             document.getElementById('general-trip-type').innerText = tripTypeFormatted;
-            document.getElementById('general-pax-value').innerText = paxDisplay;
 
             const routeDisplay = document.getElementById('route-display');
             const buildRouteContent = (originIcon, originName, destIcon, destName, separatorEmoji = '➡️') => `
@@ -2836,7 +2833,12 @@
             };
 
             if (o.payment_method_title) {
-                container.innerHTML += `<div class="text-[10px] uppercase font-black text-gray-400 mb-4 border-b pb-2">Método: ${o.payment_method_title}</div>`;
+                const txnId = findMetaValue(o, ['_transaction_id']);
+                const paypalLink = txnId
+                    ? ` <a href="https://www.paypal.com/activity/payment/${txnId}" target="_blank" rel="noopener"
+                        class="normal-case font-bold text-blue-500 hover:text-blue-700 underline tracking-normal">Ver transacción ↗</a>`
+                    : '';
+                container.innerHTML += `<div class="text-[10px] uppercase font-black text-gray-400 mb-4 border-b pb-2">Método: ${o.payment_method_title}${paypalLink}</div>`;
             }
 
             // Calcular subtotal deduplicando roundtrip departures (item_index >= 1000)
