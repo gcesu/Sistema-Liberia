@@ -527,7 +527,9 @@
     #trip-modal-box {
       width: 100vw;
       height: 100vh;
+      height: 100dvh;
       max-height: 100vh;
+      max-height: 100dvh;
       display: flex;
       flex-direction: column;
       background: white;
@@ -539,6 +541,7 @@
       #trip-modal-box {
         width: 100vw !important;
         height: 100vh !important;
+        height: 100dvh !important;
         max-width: none !important;
         border-radius: 0 !important;
       }
@@ -548,6 +551,7 @@
       #trip-modal-box {
         width: 100vw;
         height: 100vh;
+        height: 100dvh;
         max-width: none;
         border-radius: 12px;
       }
@@ -1179,7 +1183,7 @@
       to   { opacity: 1; transform: scale(1) translateY(0); }
     }
     @media (max-width: 640px) {
-      .calc-main-box { max-height: 100vh; height: 100vh; border-radius: 0; }
+      .calc-main-box { max-height: 100vh; height: 100vh; max-height: 100dvh; height: 100dvh; border-radius: 0; }
     }
 
     .calc-main-header {
